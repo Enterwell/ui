@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _NOTE: This is an automatically generated file. Do not modify contents of this file manually._
 
+## [0.20.0] - 2026-12-16
+### Changed
+- [DatePicker] BREAKING - Use PickersTextField props for renderInput and onBlur
+- BREAKING - Require Material UI and MUI X v9
+
+### Fixed
+- Release pipeline
+- [PageDrawer] Honor root z-index overrides in sx callbacks and arrays
+
 ## [0.19.0] - 2026-10-16
 ### Added
 - [ConfirmDialog] Custom body content via children
