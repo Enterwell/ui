@@ -11,11 +11,15 @@ import { ComponentDescription, ComponentParameters, ComponentSource } from '../.
 
 ## Description
 
-<ComponentDescription name="ConfirmDialog" />
+<ComponentDescription name="ConfirmDialog" libraries={["MUI"]} />
 
 ### Parameters
 
 <ComponentParameters name="ConfirmDialog" />
+
+`children` renders custom body content below the optional `message`, inside the
+content container and outside the message's Typography. Use it for lists or other
+React content while retaining the standard header and action buttons.
 
 ## Example
 

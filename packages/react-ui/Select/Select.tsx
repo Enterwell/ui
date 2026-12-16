@@ -1,7 +1,23 @@
-import { useState, useEffect, KeyboardEvent, SyntheticEvent, FocusEvent, ReactNode } from 'react';
-import { Autocomplete, TextField, CircularProgress, ChipTypeMap, Paper } from '@mui/material';
-import { type AutocompleteProps, createFilterOptions } from '@mui/material/Autocomplete';
-import { useDebounce } from '@enterwell/react-hooks';
+import { useDebounce } from "@enterwell/react-hooks";
+import {
+  Autocomplete,
+  type ChipTypeMap,
+  CircularProgress,
+  Paper,
+  type PaperProps,
+  TextField,
+} from "@mui/material";
+import { type AutocompleteProps, createFilterOptions } from "@mui/material/Autocomplete";
+import { mergeSlotProps } from "@mui/material/utils";
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 const ScrollLoadOffset = 100;
 
@@ -11,7 +27,7 @@ const ScrollLoadOffset = 100;
  * @param array - The input array.
  * @returns Returns new array.
  */
-function distinctByValue<T extends { value: any; }>(array: T[]) {
+function distinctByValue<T extends { value: any }>(array: T[]) {
   const a = array.concat();
   for (let i = 0; i < a.length; ++i) {
     for (let j = i + 1; j < a.length; ++j) {
@@ -39,34 +55,37 @@ export type SelectItem = {
  */
 export type SelectProps<
   T extends SelectItem,
-  ChipComponent extends React.ElementType = ChipTypeMap['defaultComponent']> =
-  Omit<AutocompleteProps<T, boolean, false, false, ChipComponent>, "options" | "value" | "onChange" | "renderInput" | "renderOption"> & {
-    value: T | T[];
-    options: T[];
-    onChange: (event: SyntheticEvent<Element, Event>, value: T[]) => void;
-    multiple?: boolean;
-    placeholder?: string;
-    loading?: boolean;
-    label?: ReactNode;
-    displayOption?: (option: T) => string | ReactNode;
-    pageSize?: number;
-    onPage?: (text: string | null, page: number, pageSize: number) => void;
+  ChipComponent extends React.ElementType = ChipTypeMap["defaultComponent"],
+> = Omit<
+  AutocompleteProps<T, boolean, false, false, ChipComponent>,
+  "options" | "value" | "onChange" | "renderInput" | "renderOption"
+> & {
+  value: T | T[];
+  options: T[];
+  onChange: (event: SyntheticEvent<Element, Event>, value: T[]) => void;
+  multiple?: boolean;
+  placeholder?: string;
+  loading?: boolean;
+  label?: ReactNode;
+  displayOption?: (option: T) => string | ReactNode;
+  pageSize?: number;
+  onPage?: (text: string | null, page: number, pageSize: number) => void;
 
-    /**
-     * Defaults to 200 (ms).
-     */
-    debounce?: number;
-    noOptionsText?: string;
-    loadingOptionsText?: string;
-    error?: boolean;
-    helperText?: string;
-    required?: boolean;
-    disableFilterOptions?: boolean;
-    stopPropagationOnKeyCodeSpace?: boolean;
-    onBlur?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    listStartDecorator?: ReactNode;
-    listEndDecorator?: ReactNode;
-  };
+  /**
+   * Defaults to 200 (ms).
+   */
+  debounce?: number;
+  noOptionsText?: string;
+  loadingOptionsText?: string;
+  error?: boolean;
+  helperText?: string;
+  required?: boolean;
+  disableFilterOptions?: boolean;
+  stopPropagationOnKeyCodeSpace?: boolean;
+  onBlur?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  listStartDecorator?: ReactNode;
+  listEndDecorator?: ReactNode;
+};
 
 /**
  * The select component.
@@ -77,31 +96,33 @@ export type SelectProps<
  */
 export function Select<
   T extends SelectItem,
-  ChipComponent extends React.ElementType = ChipTypeMap['defaultComponent']>({
-    multiple,
-    value,
-    options,
-    placeholder,
-    loading: parentLoading,
-    label,
-    onChange,
-    displayOption,
-    pageSize,
-    onPage,
-    debounce = 200,
-    noOptionsText = 'Nema elemenata',
-    loadingOptionsText = 'Učitavanje...',
-    error,
-    helperText = '',
-    required,
-    disableFilterOptions,
-    stopPropagationOnKeyCodeSpace,
-    onBlur,
-    listStartDecorator,
-    listEndDecorator,
-    ...rest
-  }: SelectProps<T, ChipComponent>) {
-
+  ChipComponent extends React.ElementType = ChipTypeMap["defaultComponent"],
+>({
+  multiple,
+  value,
+  options,
+  placeholder,
+  loading: parentLoading,
+  label,
+  onChange,
+  displayOption,
+  pageSize,
+  onPage,
+  debounce = 200,
+  noOptionsText = "Nema elemenata",
+  loadingOptionsText = "Učitavanje...",
+  error,
+  helperText = "",
+  required,
+  disableFilterOptions,
+  stopPropagationOnKeyCodeSpace,
+  onBlur,
+  listStartDecorator,
+  listEndDecorator,
+  slots,
+  slotProps,
+  ...rest
+}: SelectProps<T, ChipComponent>) {
   // Input text and debounced text are used to more cleanly
   // call an BE for additional data when user changes input.
   const [inputText, setInputText] = useState<string | null>(null);
@@ -147,13 +168,13 @@ export function Select<
    * Handles the listbox scroll event.
    * @param event - event
    */
-  const handleListboxScroll = (event: React.UIEvent<HTMLUListElement>) => {
+  const handleListboxScroll = (event: React.UIEvent<HTMLElement>) => {
     const listboxNode = event.currentTarget;
     const scrollOffset = listboxNode.scrollTop + listboxNode.clientHeight + ScrollLoadOffset;
     if (scrollOffset > listboxNode.scrollHeight) {
       handleScrollPagination();
     }
-  }
+  };
 
   /**
    * Handle the dropdown opening.
@@ -183,7 +204,7 @@ export function Select<
    * @param event - event
    */
   const handleOnKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (stopPropagationOnKeyCodeSpace && event.key === ' ') {
+    if (stopPropagationOnKeyCodeSpace && event.key === " ") {
       event.stopPropagation();
     }
   };
@@ -191,7 +212,7 @@ export function Select<
   // If we passed in selected elements to the component, check if its an array.
   // Because, if its not, it needs to be.
   const defaultValue = Array.isArray(value) ? value : [value];
-  const inputValue = multiple ? defaultValue : defaultValue?.at(0) ?? null;
+  const inputValue = multiple ? defaultValue : (defaultValue?.at(0) ?? null);
 
   // Merges both arrays and gets unique items
   const optionItems = distinctByValue(options.concat(defaultValue))
@@ -199,9 +220,7 @@ export function Select<
     .map((o) => ({ ...o, text: o.value }));
 
   // Filter options
-  const customFilterOptions = disableFilterOptions
-    ? (x: T[]) => x
-    : createFilterOptions<T>();
+  const customFilterOptions = disableFilterOptions ? (x: T[]) => x : createFilterOptions<T>();
 
   /**
    * Handles the change event.
@@ -216,6 +235,20 @@ export function Select<
     return onChange(event, value != null ? [value] : []);
   };
 
+  const DecoratedPaper = useMemo(
+    () =>
+      function DecoratedPaper({ children, ...props }: PaperProps) {
+        return (
+          <Paper {...props}>
+            {listStartDecorator}
+            {children}
+            {listEndDecorator}
+          </Paper>
+        );
+      },
+    [listStartDecorator, listEndDecorator],
+  );
+
   return (
     <Autocomplete<T, boolean, false, false, ChipComponent>
       onOpen={handleOnOpen}
@@ -224,27 +257,24 @@ export function Select<
       multiple={multiple}
       options={optionItems}
       value={inputValue}
-      noOptionsText={
-        parentLoading || loading ? loadingOptionsText : noOptionsText
-      }
+      noOptionsText={parentLoading || loading ? loadingOptionsText : noOptionsText}
       isOptionEqualToValue={(to, cv) => to?.value === cv?.value}
+      getOptionKey={(option) => option.value}
       // Options should have label property!
       getOptionLabel={(option) => option.label || option.value}
       // Passing only the value to the callback, because we don't really need an event or reason.
       onChange={(e, value) => handleChange(e, value)}
       onInputChange={(_, value) => setInputText(value)}
-      renderOption={(params, option) => (
-        <li {...params} key={option.value}>
+      renderOption={({ key, ...params }, option) => (
+        <li key={key} {...params}>
           {displayOption ? displayOption(option) : option.label}
         </li>
       )}
-      PaperComponent={({ children, ...rest }) => (
-        <Paper {...rest}>
-          {listStartDecorator}
-          {children}
-          {listEndDecorator}
-        </Paper>
-      )}
+      slots={{ paper: DecoratedPaper, ...slots }}
+      slotProps={{
+        ...slotProps,
+        listbox: mergeSlotProps(slotProps?.listbox, { onScroll: handleListboxScroll }),
+      }}
       filterOptions={customFilterOptions}
       renderInput={(params) => (
         <TextField
@@ -255,26 +285,21 @@ export function Select<
           variant="outlined"
           label={label}
           placeholder={placeholder}
-          InputProps={{
-            ...params.InputProps,
-            onBlur,
-            endAdornment: (
-              <>
-                {parentLoading || loading ? (
-                  <CircularProgress color="inherit" size={20} />
-                ) : null}
-                {params.InputProps.endAdornment}
-              </>
-            ),
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              onBlur,
+              endAdornment: (
+                <>
+                  {parentLoading || loading ? <CircularProgress color="inherit" size={20} /> : null}
+                  {params.slotProps.input.endAdornment}
+                </>
+              ),
+            },
           }}
         />
       )}
-      // A workaround to handle scroll event in the material UI Autocomplete component.
-      // GitHub issue to implement a proper pagination onAutocomplete
-      // component was opened few days ago.
-      ListboxProps={{
-        onScroll: handleListboxScroll,
-      }}
       {...rest}
     />
   );

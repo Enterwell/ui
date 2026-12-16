@@ -6,20 +6,19 @@
 
 import { ComponentPropsWithRef } from 'react';
 import { DataGridPro } from '@mui/x-data-grid-pro';
+import { DataGridProProps } from '@mui/x-data-grid-pro';
 import { GridColDef } from '@mui/x-data-grid-pro';
 import { GridColumnVisibilityModel } from '@mui/x-data-grid-pro';
 import { GridDensity } from '@mui/x-data-grid-pro';
 import { GridFilterModel } from '@mui/x-data-grid-pro';
 import { GridLocaleText } from '@mui/x-data-grid-pro';
-import { GridProSlotProps } from '@mui/x-data-grid-pro/models/gridProSlotProps';
 import { GridProSlotsComponent } from '@mui/x-data-grid-pro';
-import { GridSortItem } from '@mui/x-data-grid-pro';
 import { GridSortModel } from '@mui/x-data-grid-pro';
 import { GridValidRowModel } from '@mui/x-data-grid-pro';
 
 // @public
 export type ExtendedGridColDef = GridColDef<GridValidRowModel> & {
-    customType?: CellRendererCustomType;
+    customType?: 'datetime' | 'enum' | 'actions' | 'date' | 'boolean' | 'html' | 'color';
     enum?: {
         get: (value: any) => {
             label: string;
@@ -38,12 +37,12 @@ export type TypedExtendedGridColDef<T> = ExtendedGridColDef & {
 };
 
 // @public
-export type TypedSortModel<T> = (GridSortItem & {
+export type TypedSortModel<T> = (GridSortModel[number] & {
     field: keyof T;
 })[];
 
 // @public
-export function useDataGrid({ tableId, pageSize, columns, columnVisibilityModel, defaultSort, onPage, onRowClick, rowHeight, density, selection, checkboxSelection, enableColumnFilters, enablePagination, infiniteLoading, keepNonExistentRowsSelected, localeText, slots, slotProps }: UseDataGridProps): UseDataGridResponse;
+export function useDataGrid(input: UseDataGridProps): UseDataGridResponse;
 
 // @public
 export type useDataGridOnPage = (page: number, pageSize: number, sortModel?: GridSortModel, filterModel?: GridFilterModel) => Promise<{
@@ -70,7 +69,7 @@ export type UseDataGridProps = {
     keepNonExistentRowsSelected?: boolean;
     localeText?: Partial<GridLocaleText>;
     slots?: Partial<GridProSlotsComponent>;
-    slotProps?: GridProSlotProps;
+    slotProps?: DataGridProProps['slotProps'];
 };
 
 // @public
@@ -81,10 +80,6 @@ export type UseDataGridResponse = {
     setIsSelectAll: (value: boolean) => void;
     isAnySelected: boolean;
 };
-
-// Warnings were encountered during analysis:
-//
-// dist/index.d.ts:12:5 - (ae-forgotten-export) The symbol "CellRendererCustomType" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
