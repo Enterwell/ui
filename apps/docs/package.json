@@ -50,7 +50,7 @@
     "@types/react": "19.3.4",
     "@types/node": "24.13.2",
     "@types/react-dom": "19.3.0",
-    "pagefind": "1.5.2",
+    "pagefind": "1.6.0",
     "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
