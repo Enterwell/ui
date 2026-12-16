@@ -54,7 +54,7 @@
     "rehype-pretty-code": "0.14.1",
     "rehype-slug": "6.0.0",
     "remark-frontmatter": "5.0.0",
-    "shiki": "3.23.0",
+    "shiki": "4.6.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "unist-builder": "4.0.0",
