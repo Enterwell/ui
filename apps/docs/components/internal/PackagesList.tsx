@@ -1,34 +1,40 @@
-import { Card, CardActionArea, CardContent } from "@mui/material";
-import { ReactIcon } from "./icons/ReactIcon";
-import { MuiIcon } from "./icons/MuiIcon";
+import { ArrowUpRight, Box, Braces, Layers } from "lucide-react";
+import Link from "next/link";
+import { packages } from "../../lib/packages";
+import { CopyButton } from "../docs/CodeBlock";
 
-const availablePackages = [
-    { name: "UI", description: "Component library.", href: '/ui/react-ui/about', libraries: ['react', 'mui'] },
-    { name: "Hooks", description: "Hooks library.", href: '/ui/react-hooks/about', libraries: ['react'] },
-    { name: "MUI Hooks", description: "Material UI hooks library.", href: '/ui/react-mui-hooks/about', libraries: ['react', 'mui'] },
-];
+const icons = { "react-ui": Box, "react-hooks": Braces, "react-mui-hooks": Layers };
 
 export function PackagesList() {
-    return (
-        <div className="flex flex-col items-center">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 py-20">
-                {availablePackages.map((pkg) => (
-                    <Card key={pkg.name}>
-                        <CardActionArea href={pkg.href}>
-                            <CardContent className="flex items-center justify-center aspect-square">
-                                <div className="flex flex-col items-center gap-2">
-                                    <div className="text-4xl text-center font-extrabold">{pkg.name}</div>
-                                    <div className="text-muted-foreground text-center">{pkg.description}</div>
-                                </div>
-                                <div className="absolute right-3 bottom-3 opacity-50 flex flex-row items-center gap-2">
-                                    {pkg.libraries.includes('react') && <ReactIcon width={32} height={32} />}
-                                    {pkg.libraries.includes('mui') && <MuiIcon width={32} height={32} />}
-                                </div>
-                            </CardContent>
-                        </CardActionArea>
-                    </Card>
-                ))}
+  return (
+    <div className="package-grid">
+      {packages.map(({ id, name, description, metadata }) => {
+        const Icon = icons[id];
+        return (
+          <article className={`package-card ${id}`} key={id}>
+            <div className="package-top">
+              <span className="package-icon">
+                <Icon size={25} strokeWidth={1.85} />
+              </span>
+              <ArrowUpRight size={20} />
             </div>
-        </div>
-    );
+            <h3>
+              <Link href={`/${id}/about`}>{name}</Link>
+              <span className="version">v{metadata.version}</span>
+            </h3>
+            <p>{description}</p>
+            <div className="package-command">
+              <code>
+                <span>$</span> pnpm add {metadata.name}
+              </code>
+              <CopyButton
+                label={`Copy ${name} install command`}
+                text={`pnpm add ${metadata.name}`}
+              />
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
 }

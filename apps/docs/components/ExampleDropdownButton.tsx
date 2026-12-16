@@ -1,32 +1,33 @@
-'use client';
+"use client";
 
-import { DropdownButton } from '@enterwell/react-ui';
-import { Save } from '@mui/icons-material';
+import { DropdownButton } from "@enterwell/react-ui";
+import { Save } from "@mui/icons-material";
+import { useState } from "react";
+
+const formats = [
+  { label: "PDF", value: "PDF" },
+  { label: "CSV", value: "CSV" },
+];
 
 export function ExampleDropdownButton() {
-    return (
-        <>
-            {/* // @highlight-start */}
-            <DropdownButton
-                icon={<Save />}
-                options={[
-                    { label: 'Option 1', value: 'option1' },
-                    { label: 'Option 2', value: 'option2' },
-                ]} />
-            {/* // @highlight-end */}
+  const [format, setFormat] = useState("");
 
-            <hr className='h-4 border-r' />
-
-            {/* // @highlight-start */}
-            <DropdownButton
-                options={[
-                    { label: 'Option 1', value: 'option1' },
-                    { label: 'Option 2', value: 'option2' },
-                ]}
-            >
-                Export
-            </DropdownButton>
-            {/* // @highlight-end */}
-        </>
-    )
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex items-center gap-4">
+        {/* // @highlight-start */}
+        <DropdownButton
+          aria-label="Save options"
+          icon={<Save />}
+          options={formats}
+          onClick={(_, value) => setFormat(value)}
+        />
+        <DropdownButton options={formats} onClick={(_, value) => setFormat(value)}>
+          Export
+        </DropdownButton>
+        {/* // @highlight-end */}
+      </div>
+      <span role="status">{format ? `Selected format: ${format}` : "Choose a format."}</span>
+    </div>
+  );
 }

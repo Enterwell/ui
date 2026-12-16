@@ -16,3 +16,12 @@ declare module '@enterwell/*/api' {
     const api: { members: { kind: string; members: ApiMember[] }[] };
     export default api;
 }
+
+declare module '@enterwell/*/package' {
+    const metadata: {
+        name: string;
+        version: string;
+        peerDependencies: Record<string, string>;
+    };
+    export default metadata;
+}

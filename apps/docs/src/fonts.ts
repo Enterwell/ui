@@ -1,5 +1,5 @@
 export const docsFontFamily = [
-    "Inter",
+    '"League Spartan Variable"',
     "Roboto",
     "-apple-system",
     "BlinkMacSystemFont",

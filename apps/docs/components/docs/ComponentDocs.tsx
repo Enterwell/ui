@@ -1,150 +1,129 @@
-'use client';
-
-import { parse as parseJsDoc } from 'comment-parser';
-import { Mdx } from './Mdx';
-import { Fragment, type PropsWithChildren } from 'react';
-import hooksApi from '@enterwell/react-hooks/api';
-import uiApi from '@enterwell/react-ui/api';
-import muiHooksApi from '@enterwell/react-mui-hooks/api';
+import { parse as parseJsDoc } from "comment-parser";
+import { Mdx } from "./Mdx";
+import type { PropsWithChildren } from "react";
+import hooksApi from "@enterwell/react-hooks/api";
+import uiApi from "@enterwell/react-ui/api";
+import muiHooksApi from "@enterwell/react-mui-hooks/api";
 
 /**
  * Supported library badge types.
  */
-type Library = 'MUI' | 'MUI X' | 'MUI X Pro';
+type Library = "MUI" | "MUI X" | "MUI X Pro";
 
-const libraryDefinitions: Record<Library, { label: string; url: string; className: string }> = {
-    'MUI': {
-        label: 'MUI',
-        url: 'https://mui.com/material-ui/',
-        className: 'bg-blue-600/10 text-blue-700 dark:text-blue-300 border-blue-600/20',
-    },
-    'MUI X': {
-        label: 'MUI X',
-        url: 'https://mui.com/x/introduction/',
-        className: 'bg-blue-600/10 text-blue-700 dark:text-blue-300 border-blue-600/20',
-    },
-    'MUI X Pro': {
-        label: 'MUI X Pro',
-        url: 'https://mui.com/x/introduction/licensing/#pro-plan',
-        className: 'bg-green-600/10 text-green-700 dark:text-green-300 border-green-600/20',
-    },
+const libraryDefinitions: Record<Library, string> = {
+  MUI: "https://mui.com/material-ui/",
+  "MUI X": "https://mui.com/x/introduction/",
+  "MUI X Pro": "https://mui.com/x/introduction/licensing/#pro-plan",
 };
 
 type ComponentDocsProps = {
-    name: string;
-    libraries?: Library[];
+  name: string;
+  libraries?: Library[];
 };
 
 type ComponentSource = PropsWithChildren<{
-    packageName: string;
-    path: string;
-    name: string;
+  package: string;
+  directory: string;
+  name: string;
 }>;
 
 const api = [
-    ...hooksApi.members.find((m) => m.kind === "EntryPoint")?.members ?? [],
-    ...uiApi.members.find((m) => m.kind === "EntryPoint")?.members ?? [],
-    ...muiHooksApi.members.find((m) => m.kind === "EntryPoint")?.members ?? [],
+  ...(hooksApi.members.find((m) => m.kind === "EntryPoint")?.members ?? []),
+  ...(uiApi.members.find((m) => m.kind === "EntryPoint")?.members ?? []),
+  ...(muiHooksApi.members.find((m) => m.kind === "EntryPoint")?.members ?? []),
 ];
 
 function componentMember(name: string) {
-    return api?.find((m) => m.name === name);
+  return api?.find((m) => m.name === name);
 }
 
 function componentComment(name: string) {
-    const member = componentMember(name);
-    const comments = member ? parseJsDoc(member.docComment) : undefined;
-    return comments?.at(0);
+  const member = componentMember(name);
+  const comments = member ? parseJsDoc(member.docComment) : undefined;
+  return comments?.at(0);
 }
 
 export function ComponentDescription({ name, libraries }: ComponentDocsProps) {
-    const comment = componentComment(name);
-    const { description } = comment || {};
+  const comment = componentComment(name);
+  const { description } = comment || {};
 
-    return (
-        <div className='pt-2'>
-            <Mdx>{description}</Mdx>
-            {libraries && libraries.length > 0 && (
-                <div className='flex flex-wrap gap-2 mt-3'>
-                    {libraries.map((lib) => {
-                        const def = libraryDefinitions[lib];
-                        return (
-                            <a
-                                key={lib}
-                                href={def.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium border no-underline hover:opacity-80 transition-opacity ${def.className}`}
-                            >
-                                {def.label}
-                            </a>
-                        );
-                    })}
-                </div>
-            )}
+  return (
+    <div>
+      <Mdx>{description}</Mdx>
+      {libraries && libraries.length > 0 && (
+        <div className="flex flex-wrap gap-2 mt-3">
+          {libraries.map((lib) => (
+            <a key={lib} href={libraryDefinitions[lib]} className="library-badge">
+              {lib}
+            </a>
+          ))}
         </div>
-    )
+      )}
+    </div>
+  );
 }
 
 export function ComponentParameters({ name }: ComponentDocsProps) {
-    const member = componentMember(name);
-    const comment = componentComment(name);
-    const params = member?.parameters?.map((param) => ({
-        name: param.parameterName,
-        description: comment?.tags?.find((tag) => tag.tag === 'param' && tag.name === param.parameterName)?.description,
-        optional: param.isOptional,
-        type: member.excerptTokens.slice(param.parameterTypeTokenRange.startIndex, param.parameterTypeTokenRange.endIndex)?.map((t) => t.text).join('')
-    }));
-    const returnsComment = comment?.tags?.find((tag) => tag.tag === 'returns');
-    const returnsType = member?.returnTypeTokenRange 
-        ? member.excerptTokens.slice(member.returnTypeTokenRange.startIndex, member.returnTypeTokenRange.endIndex)?.map((t) => t.text).join('')
-        : undefined;
-    const returnsTypeValid = returnsType && returnsType !== 'void';
+  const member = componentMember(name);
+  const comment = componentComment(name);
+  // API Extractor emits an empty destructuring entry followed by the typed input.
+  const params =
+    member?.parameters
+      ?.filter(({ parameterTypeTokenRange: range }) => range.startIndex < range.endIndex)
+      .map((param) => {
+        const name =
+          param.parameterName === "input" && comment?.tags.some((tag) => tag.name === "props")
+            ? "props"
+            : param.parameterName;
+        return {
+          name,
+          description: comment?.tags
+            .find((tag) => tag.tag === "param" && tag.name === name)
+            ?.description.replace(/^-\s*/, ""),
+          optional: param.isOptional,
+          type: member.excerptTokens
+            .slice(param.parameterTypeTokenRange.startIndex, param.parameterTypeTokenRange.endIndex)
+            .map((token) => token.text)
+            .join(""),
+        };
+      }) ?? [];
 
-    if (!params?.length && !returnsTypeValid) {
-        return (
-            <div className="text-center text-gray-400">
-                <p>No parameters</p>
-            </div>
-        );
-    };
+  const range = member?.returnTypeTokenRange;
+  const returns =
+    range &&
+    member.excerptTokens
+      .slice(range.startIndex, range.endIndex)
+      .map((token) => token.text)
+      .join("");
+  const tag = comment?.tags.find((tag) => tag.tag === "returns");
+  if (returns && returns !== "void") {
+    params.push({
+      name: "Returns",
+      type: returns,
+      optional: false,
+      description: [tag?.name, tag?.description].filter(Boolean).join(" "),
+    });
+  }
 
-    return (
-        <div className="grid grid-cols-1 sm:grid-cols-[auto_auto_1fr] gap-x-4 gap-y-2 items-baseline mt-2">
-            {params?.map((param) => (
-                <Fragment key={param.name}>
-                    <div>
-                        <span className="text-xl font-bold">{param.name}</span>
-                    </div>
-                    <div>
-                        {param.type && <span className="text-muted-foreground">{param.type}</span>}
-                        {param.optional && <span className="text-muted-foreground"> (optional)</span>}
-                    </div>
-                    <div>
-                        <Mdx>{param.description?.trim().slice(1)}</Mdx>
-                    </div>
-                    <hr className="sm:hidden" />
-                </Fragment>
-            ))}
-            {returnsTypeValid && (
-                <>
-                    <h4 className='text-xl font-bold text-right' title="Returns">{'=>'}</h4>
-                    <div>
-                        {returnsType && <span className="text-muted-foreground">{returnsType}</span>}
-                    </div>
-                    <div>
-                        <Mdx>{([returnsComment?.name, returnsComment?.description].filter(Boolean).join(' '))?.trim()}</Mdx>
-                    </div>
-                </>
-            )}
+  if (!params.length) return <p>See the source below for the full type signature.</p>;
+  return (
+    <dl className="parameters">
+      {params.map((param) => (
+        <div key={param.name}>
+          <dt>
+            {param.name}
+            {param.optional && "?"}
+          </dt>
+          <dd>
+            <code>{param.type}</code>
+            <Mdx>{param.description}</Mdx>
+          </dd>
         </div>
-    )
+      ))}
+    </dl>
+  );
 }
 
 export function ComponentSource({ children }: ComponentSource) {
-    return (
-        <div className='pt-6'>
-            {children}
-        </div>
-    )
+  return <div data-pagefind-ignore>{children}</div>;
 }

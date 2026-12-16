@@ -1,5 +1,35 @@
-> [!WARNING]
->
-> Docs for this section is under construction.
+# Getting started
 
-# Introduction
+React Hooks helps you manage state, handle asynchronous operations, and observe DOM changes.
+
+## Install React Hooks
+
+```bash
+pnpm add @enterwell/react-hooks
+```
+
+Check the [peer dependencies](/react-hooks/getting-started/installation#peer-dependencies) for the required React versions.
+
+## Debounce a value
+
+Wait for the user to pause typing before updating the search term.
+
+```tsx
+import { useDebounce } from '@enterwell/react-hooks';
+import { useState } from 'react';
+
+export function Search() {
+  const [value, setValue] = useState('');
+  const term = useDebounce(value, 300);
+
+  return (
+    <label>
+      Search
+      <input value={value} onChange={(event) => setValue(event.target.value)} />
+      <output>{term}</output>
+    </label>
+  );
+}
+```
+
+Try [useDebounce](/react-hooks/hooks/use-debounce#example) or [browse all hooks](/react-hooks/hooks).

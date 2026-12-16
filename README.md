@@ -1,8 +1,8 @@
 <h1 align="center">
   <a style="display: inline-block;" href="https://enterwell.net" target="_blank">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://enterwell.net/wp-content/uploads/2023/05/ew-logomark-monochrome-negative-256.x71089.svg">
-      <img width="128" height="128" alt="logo" src="https://enterwell.net/wp-content/uploads/2023/05/ew-logomark-monochrome-positive-256.x71089.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/brand/ew-logomark-color-negative-256.svg">
+      <img width="128" height="128" alt="Enterwell" src="apps/docs/public/brand/ew-logomark-color-positive-256.svg">
     </picture>
   </a>
   <p>Enterwell UI</p>
@@ -24,7 +24,7 @@ This repository includes the following:
 
 #### Other (not published)
 
-- `docs` - Documentation app (built with [nextra](https://nextra.site/)) available at [enterwell.github.io/ui](https://enterwell.github.io/ui/)
+- `docs` - [Next.js and MDX documentation app](apps/docs/README.md) available at [enterwell.github.io/ui](https://enterwell.github.io/ui/)
 - `tsconfig` - `tsconfig.json`s used throughout the monorepo
 
 ## Development
@@ -47,7 +47,7 @@ pnpm build
 ```
 
 The libraries use tsdown to produce ESM and TypeScript declarations. The docs use
-Next.js with Webpack for Nextra's custom MDX plugins. The static export and
+Next.js with MDX for guides and live examples. The static export and
 Pagefind index are in `apps/docs/out`.
 
 ### Checks

@@ -16,24 +16,26 @@ type TodoRow = {
   status: string;
 }
 
-async function getData(page: number, pageSize: number) {
+async function getData(): Promise<Todo[]> {
     const response = await fetch('https://jsonplaceholder.typicode.com/todos');
-    return (await response.json()).slice(page * pageSize, page * pageSize + pageSize);
+    return response.json();
 }
 
 export function ExampleUseDataGrid() {
     const columns: TypedExtendedGridColDef<TodoRow>[] = [
-        { field: 'title', headerName: 'Title' },
-        { field: 'status', headerName: 'Status' }
+        { field: 'title', headerName: 'Title', flex: 1 },
+        { field: 'status', headerName: 'Status', width: 130 }
     ];
 
     const handleOnPage = async (page: number, pageSize: number): Promise<{
         rows: TodoRow[];
         totalRowsCount?: number;
     }> => {
-        const response = await getData(page, pageSize);
+        const todos = await getData();
+        const pageItems = todos.slice(page * pageSize, (page + 1) * pageSize);
         return {
-            rows: response.map((item: Todo) => ({
+            totalRowsCount: todos.length,
+            rows: pageItems.map((item) => ({
               id: item.id,
               title: item.title,
               status: item.completed ? 'Completed' : 'Not Completed'
@@ -43,6 +45,7 @@ export function ExampleUseDataGrid() {
 
     const { props, refreshTable } = useDataGrid({
         tableId: 'example-use-data-grid',
+        pageSize: 5,
         columns,
         onPage: handleOnPage
     });

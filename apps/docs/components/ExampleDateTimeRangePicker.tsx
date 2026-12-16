@@ -10,6 +10,9 @@ export function ExampleDateTimeRangePicker() {
     return (
         // @highlight-start
         <DateTimeRangePicker
+            label="Date and time range"
+            fullWidth
+            sx={{ maxWidth: 360 }}
             start={start}
             end={end}
             onChange={(start, end) => { setStart(start); setEnd(end); }} />
