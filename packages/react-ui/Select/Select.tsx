@@ -1,12 +1,21 @@
 import { useDebounce } from "@enterwell/react-hooks";
-import { Autocomplete, type ChipTypeMap, CircularProgress, Paper, TextField } from "@mui/material";
+import {
+  Autocomplete,
+  type ChipTypeMap,
+  CircularProgress,
+  Paper,
+  type PaperProps,
+  TextField,
+} from "@mui/material";
 import { type AutocompleteProps, createFilterOptions } from "@mui/material/Autocomplete";
+import { mergeSlotProps } from "@mui/material/utils";
 import {
   type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type SyntheticEvent,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 
@@ -110,6 +119,8 @@ export function Select<
   onBlur,
   listStartDecorator,
   listEndDecorator,
+  slots,
+  slotProps,
   ...rest
 }: SelectProps<T, ChipComponent>) {
   // Input text and debounced text are used to more cleanly
@@ -157,7 +168,7 @@ export function Select<
    * Handles the listbox scroll event.
    * @param event - event
    */
-  const handleListboxScroll = (event: React.UIEvent<HTMLUListElement>) => {
+  const handleListboxScroll = (event: React.UIEvent<HTMLElement>) => {
     const listboxNode = event.currentTarget;
     const scrollOffset = listboxNode.scrollTop + listboxNode.clientHeight + ScrollLoadOffset;
     if (scrollOffset > listboxNode.scrollHeight) {
@@ -224,6 +235,20 @@ export function Select<
     return onChange(event, value != null ? [value] : []);
   };
 
+  const DecoratedPaper = useMemo(
+    () =>
+      function DecoratedPaper({ children, ...props }: PaperProps) {
+        return (
+          <Paper {...props}>
+            {listStartDecorator}
+            {children}
+            {listEndDecorator}
+          </Paper>
+        );
+      },
+    [listStartDecorator, listEndDecorator],
+  );
+
   return (
     <Autocomplete<T, boolean, false, false, ChipComponent>
       onOpen={handleOnOpen}
@@ -234,23 +259,22 @@ export function Select<
       value={inputValue}
       noOptionsText={parentLoading || loading ? loadingOptionsText : noOptionsText}
       isOptionEqualToValue={(to, cv) => to?.value === cv?.value}
+      getOptionKey={(option) => option.value}
       // Options should have label property!
       getOptionLabel={(option) => option.label || option.value}
       // Passing only the value to the callback, because we don't really need an event or reason.
       onChange={(e, value) => handleChange(e, value)}
       onInputChange={(_, value) => setInputText(value)}
-      renderOption={(params, option) => (
-        <li {...params} key={option.value}>
+      renderOption={({ key, ...params }, option) => (
+        <li key={key} {...params}>
           {displayOption ? displayOption(option) : option.label}
         </li>
       )}
-      PaperComponent={({ children, ...rest }) => (
-        <Paper {...rest}>
-          {listStartDecorator}
-          {children}
-          {listEndDecorator}
-        </Paper>
-      )}
+      slots={{ paper: DecoratedPaper, ...slots }}
+      slotProps={{
+        ...slotProps,
+        listbox: mergeSlotProps(slotProps?.listbox, { onScroll: handleListboxScroll }),
+      }}
       filterOptions={customFilterOptions}
       renderInput={(params) => (
         <TextField
@@ -261,24 +285,21 @@ export function Select<
           variant="outlined"
           label={label}
           placeholder={placeholder}
-          InputProps={{
-            ...params.InputProps,
-            onBlur,
-            endAdornment: (
-              <>
-                {parentLoading || loading ? <CircularProgress color="inherit" size={20} /> : null}
-                {params.InputProps.endAdornment}
-              </>
-            ),
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              onBlur,
+              endAdornment: (
+                <>
+                  {parentLoading || loading ? <CircularProgress color="inherit" size={20} /> : null}
+                  {params.slotProps.input.endAdornment}
+                </>
+              ),
+            },
           }}
         />
       )}
-      // A workaround to handle scroll event in the material UI Autocomplete component.
-      // GitHub issue to implement a proper pagination onAutocomplete
-      // component was opened few days ago.
-      ListboxProps={{
-        onScroll: handleListboxScroll,
-      }}
       {...rest}
     />
   );

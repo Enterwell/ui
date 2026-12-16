@@ -85,7 +85,7 @@ export function SearchHeader({
       onBlur={handleInputBlur}
     />
   ) : (
-    <Stack spacing={1} direction="row" alignItems="center">
+    <Stack spacing={1} direction="row" sx={{ alignItems: "center" }}>
       <Typography variant={variant}>{children}</Typography>
       {onSubmit && (
         <IconButton onClick={handleSearchClick}>

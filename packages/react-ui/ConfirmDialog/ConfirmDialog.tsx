@@ -47,12 +47,12 @@ export function ConfirmDialog({
   return (
     <Dialog open={isOpen} onClose={onCancel} maxWidth={maxWidth} {...rest}>
       <DialogContent>
-        <Stack spacing={2} paddingX={3}>
-          <Typography variant="h2" textAlign="center" paddingTop={4}>
+        <Stack spacing={2} sx={{ px: 3 }}>
+          <Typography variant="h2" sx={{ textAlign: "center", pt: 4 }}>
             {header}
           </Typography>
           {message && (
-            <Typography color="textSecondary" textAlign="center">
+            <Typography color="textSecondary" sx={{ textAlign: "center" }}>
               {message}
             </Typography>
           )}
