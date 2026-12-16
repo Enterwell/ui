@@ -98,6 +98,7 @@ export function PageDrawer({
   const handleRef = useRef<ComponentRef<"div">>(null);
   const [isExpanded, setIsExpanded] = useState(expanded ?? false);
   const realExpanded = expanded ?? isExpanded;
+  const rootSx = slots.root?.sx ?? [];
 
   const handleOnChange = () => {
     if (didResize.current) return;
@@ -193,18 +194,20 @@ export function PageDrawer({
   return (
     <Accordion
       ref={ref}
-      sx={{
-        position: "sticky",
-        inset: "auto 0 0 0",
-        bgcolor: "transparent",
-        backgroundImage: "none",
-        border: "none",
-        "&::before": {
-          display: "none",
+      sx={[
+        {
+          position: "sticky",
+          inset: "auto 0 0 0",
+          bgcolor: "transparent",
+          backgroundImage: "none",
+          border: "none",
+          "&::before": {
+            display: "none",
+          },
+          zIndex: (theme) => theme.zIndex.drawer,
         },
-        zIndex: (theme) => theme.zIndex.drawer,
-        ...(slots.root?.sx ?? {}),
-      }}
+        ...(Array.isArray(rootSx) ? rootSx : [rootSx]),
+      ]}
       expanded={realExpanded}
       onChange={handleOnChange}
       {...rest}
