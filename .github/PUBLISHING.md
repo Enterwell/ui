@@ -6,10 +6,33 @@
    under **Workflow permissions**, enable **Allow GitHub Actions to create and
    approve pull requests**. The workflow only creates and updates PRs. If the
    setting is locked, check the organization's Actions policy.
-2. Keep the existing `NPM_TOKEN` Actions secret for publishing to npm. GitHub
-   supplies `GITHUB_TOKEN` for opening PRs, tagging commits and creating releases.
-3. Once the new workflows are on `main`, require pull requests on `main` as usual.
-   CI needs no exception to branch protection. Keep force pushes to `main` disabled.
+2. Require pull requests on `main` as usual. CI needs no exception to branch
+   protection. GitHub supplies `GITHUB_TOKEN` for opening PRs, tagging commits
+   and creating releases.
+
+## npm setup
+
+Wait until the release PR is ready to merge. Each new [trusted publisher](https://docs.npmjs.com/trusted-publishers/)
+expires unless it completes its first successful publish within 48 hours.
+
+In the npm settings for [react-hooks](https://www.npmjs.com/package/@enterwell/react-hooks/access),
+[react-ui](https://www.npmjs.com/package/@enterwell/react-ui/access) and
+[react-mui-hooks](https://www.npmjs.com/package/@enterwell/react-mui-hooks/access),
+add **GitHub Actions** under **Trusted publishing**. Save the same configuration
+on each package.
+
+| Field | Value |
+| --- | --- |
+| Organization or user | `Enterwell` |
+| Repository | `ui` |
+| Workflow filename | `npm-publish.yml` |
+| Environment name | Leave blank |
+| Allowed actions | Enable direct publishing with `npm publish`. Leave `npm dist-tag` off. |
+
+npm validates the calling workflow filename. Both the caller and the reusable
+publish job grant `id-token: write` so npm can obtain short-lived credentials.
+After all three packages publish successfully, remove the unused `NPM_TOKEN`
+secret and revoke any old automation token that is still active.
 
 ## Release process
 
