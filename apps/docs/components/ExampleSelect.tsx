@@ -8,9 +8,10 @@ export function ExampleSelect() {
     const [value, setValue] = useState<SelectItem[]>([]);
 
     return (
-        <Box sx={{ width: 300 }}>
+        <Box sx={{ width: 300, maxWidth: '100%' }}>
             {/* // @highlight-start */}
             <Select
+                label="Number"
                 value={value}
                 onChange={(_, value) => setValue(value)}
                 options={[

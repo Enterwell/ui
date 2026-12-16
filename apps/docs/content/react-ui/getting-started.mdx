@@ -1,7 +1,33 @@
-> [!WARNING]
->
-> Docs for this section is under construction.
+# Getting started
 
-# Introduction
- 
-Welcome to Enterwell UI library
+React UI extends Material UI with components for common interface patterns. Start with a confirmation button that asks before removing an item.
+
+## Install React UI
+
+```bash
+pnpm add @enterwell/react-ui
+```
+
+Check the [peer dependencies](/react-ui/getting-started/installation#peer-dependencies) for the required React and Material UI packages.
+
+## Add a confirmation button
+
+```tsx
+import { ConfirmButton } from '@enterwell/react-ui';
+
+export function RemoveItem({ onRemove }: { onRemove: () => void }) {
+  return (
+    <ConfirmButton
+      header="Remove this item?"
+      confirmButtonText="Remove"
+      onConfirm={onRemove}
+      color="error"
+      variant="contained"
+    >
+      Remove item
+    </ConfirmButton>
+  );
+}
+```
+
+Try the [ConfirmButton examples](/react-ui/components/confirm-button#example) or [browse all components](/react-ui/components).

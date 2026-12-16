@@ -50,7 +50,7 @@ const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>((props, ref)
 
   const [open, setOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const anchorRef = useRef(null);
+  const anchorRef = useRef<HTMLButtonElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Reset selection when the available options change.
   useEffect(() => {
@@ -110,6 +110,7 @@ const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>((props, ref)
         >
           {loading && (
             <CircularProgress
+              aria-label="Loading"
               size={16}
               sx={{
                 position: "absolute",
@@ -120,14 +121,28 @@ const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>((props, ref)
           )}
           {children}
         </Button>
-        <Button onClick={handleToggle} ref={anchorRef}>
+        <Button
+          aria-label="Show options"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={handleToggle}
+          ref={anchorRef}
+        >
           <ArrowDropDown />
         </Button>
       </ButtonGroup>
       <Popper open={open} anchorEl={anchorRef.current}>
         <Paper>
           <ClickAwayListener onClickAway={handleClose}>
-            <MenuList autoFocusItem>
+            <MenuList
+              autoFocusItem
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  handleClose();
+                  anchorRef.current?.focus();
+                }
+              }}
+            >
               {options?.length > 0 ? (
                 options.map((option, index) => (
                   <MenuItem

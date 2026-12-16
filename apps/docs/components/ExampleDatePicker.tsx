@@ -9,6 +9,7 @@ export function ExampleDatePicker() {
     return (
         // @highlight-start
         <DatePicker
+            label="Date"
             value={value}
             onChange={setValue}
         />

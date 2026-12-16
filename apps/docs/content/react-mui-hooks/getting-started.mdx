@@ -1,5 +1,17 @@
-> [!WARNING]
->
-> Docs for this section is under construction.
+# Getting started
 
-# Introduction
+MUI Hooks connects your application data to MUI X components.
+
+## Install MUI Hooks
+
+```bash
+pnpm add @enterwell/react-mui-hooks
+```
+
+Check the [peer dependencies](/react-mui-hooks/getting-started/installation#peer-dependencies) for the required Enterwell and MUI X packages.
+
+## Connect a data grid
+
+Use `useDataGrid` to define columns and load one page of rows at a time. Pass the returned `props` to `DataGridPro` and call `refreshTable` to fetch the first page.
+
+The [useDataGrid example](/react-mui-hooks/hooks/use-data-grid#example) includes a working grid and the full TypeScript implementation.

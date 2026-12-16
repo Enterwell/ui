@@ -214,6 +214,7 @@ export function PageDrawer({
     >
       <AccordionSummary
         ref={handleRef}
+        aria-label="Toggle drawer"
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
         expandIcon={<ExpandMore />}
