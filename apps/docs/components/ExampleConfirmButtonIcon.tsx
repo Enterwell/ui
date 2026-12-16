@@ -8,6 +8,7 @@ export function ExampleConfirmButtonIcon() {
         // @highlight-start
         <ConfirmButton
             iconButton
+            aria-label="Obriši"
             color="error"
             variant='contained'
             onConfirm={() => { }}

@@ -9,6 +9,7 @@ export function ExampleTimeInput() {
     return (
         // @highlight-start
         <TimeInput
+            label="Time"
             value={value}
             onTimeChange={(setValue)} />
         // @highlight-end

@@ -30,9 +30,10 @@ export function ExampleSelectWithPagination() {
     {/* // @highlight-end */}
 
     return (
-        <Box sx={{ width: 300 }}>
+        <Box sx={{ width: 300, maxWidth: '100%' }}>
             {/* // @highlight-start */}
             <Select
+                label="Option"
                 value={value}
                 onChange={(_, value) => setValue(value)}
                 options={options}

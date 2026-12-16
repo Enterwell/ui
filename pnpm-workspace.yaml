@@ -12,6 +12,7 @@ minimumReleaseAgeExclude:
   - '@microsoft/api-extractor-model@7.33.19'
   - '@microsoft/api-extractor@7.61.1'
   - '@next/env@16.5.2'
+  - '@next/mdx@16.5.2'
   - '@next/swc-darwin-arm64@16.5.2'
   - '@next/swc-darwin-x64@16.5.2'
   - '@next/swc-linux-arm64-gnu@16.5.2'
@@ -33,18 +34,7 @@ minimumReleaseAgeExclude:
   - next@16.5.2
   - turbo@2.11.16
 
-# Nextra's Twoslash integration needs the JavaScript compiler API from TS 6.
-packageExtensions:
-  nextra@4.6.1:
-    dependencies:
-      typescript: 6.0.3
-
 overrides:
   # Use patched releases in the docs and API extraction toolchains.
-  'katex@<0.18.2': 0.19.1
   'minimatch@<11.0.8': 11.0.13
   'semver@<7.8.6': 7.8.6
-
-# Layout removes children before validating the remaining props with Zod.
-patchedDependencies:
-  nextra-theme-docs@4.6.1: patches/nextra-theme-docs@4.6.1.patch

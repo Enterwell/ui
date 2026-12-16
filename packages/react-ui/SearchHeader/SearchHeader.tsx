@@ -72,11 +72,12 @@ export function SearchHeader({
   return isSearching ? (
     <InputBase
       startAdornment={
-        <IconButton onClick={handleClearClick}>
+        <IconButton aria-label="Clear search" onClick={handleClearClick}>
           <Clear color="primary" />
         </IconButton>
       }
       autoFocus
+      slotProps={{ input: { "aria-label": placeholder || "Search" } }}
       placeholder={placeholder}
       onClick={(e) => e.stopPropagation()}
       value={searchTerm}
@@ -88,7 +89,7 @@ export function SearchHeader({
     <Stack spacing={1} direction="row" sx={{ alignItems: "center" }}>
       <Typography variant={variant}>{children}</Typography>
       {onSubmit && (
-        <IconButton onClick={handleSearchClick}>
+        <IconButton aria-label="Search" onClick={handleSearchClick}>
           <Search sx={{ fontSize: fontSize }} />
         </IconButton>
       )}

@@ -1,35 +1,44 @@
-import { rehypeComponent } from './lib/rehype-component.js';
-import nextra from 'nextra';
+import createMDX from "@next/mdx";
+import { fileURLToPath } from "node:url";
+import rehypePrettyCode from "rehype-pretty-code";
+import rehypeSlug from "rehype-slug";
+import remarkFrontmatter from "remark-frontmatter";
+import { basePath } from "./lib/site.js";
+import { rehypeComponent } from "./lib/rehype-component.js";
 
-// Keep server-side builds independent of Node's localStorage implementation.
-Object.defineProperty(globalThis, 'localStorage', {
-  configurable: true,
-  value: undefined
-});
-
-const withNextra = nextra({
-  mdxOptions: {
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: [remarkFrontmatter],
     rehypePlugins: [
-      rehypeComponent
-    ]
+      rehypeSlug,
+      rehypeComponent,
+      [
+        rehypePrettyCode,
+        {
+          theme: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+          keepBackground: false,
+          bypassInlineCode: true,
+          filterMetaString: (meta) => meta.replace("filename=", "title="),
+        },
+      ],
+    ],
   },
-  defaultShowCopyCode: true,
 });
 
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  output: 'export',
-  basePath: "/ui",
-  images: {
-    unoptimized: true,
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'enterwell.net',
-        pathname: '/wp-content/uploads/**'
-      }
-    ]
-  }
-}
+const config = {
+  output: "export",
+  basePath,
+  trailingSlash: true,
+  devIndicators: false,
+  webpack(config) {
+    config.module.rules.push({
+      test: /\.mdx$/,
+      enforce: "post",
+      loader: fileURLToPath(new URL("./lib/track-sources.cjs", import.meta.url)),
+    });
+    return config;
+  },
+};
 
-export default withNextra(nextConfig);
+export default withMDX(config);
