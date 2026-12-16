@@ -22,7 +22,7 @@ export function ExampleSelectManageable() {
                     { value: '4', label: 'Four' },
                 ]}
                 displayOption={(option) => (
-                    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{width: '100%'}} spacing={1}>
+                    <Stack direction="row" sx={{ width: '100%', alignItems: 'center', justifyContent: 'space-between' }} spacing={1}>
                         <Typography>{option.label}</Typography>
                         <IconButton size="small">
                             <Edit fontSize='small' />

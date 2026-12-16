@@ -20,6 +20,7 @@ import { DialogProps } from '@mui/material';
 import { FocusEvent as FocusEvent_2 } from 'react';
 import { HTMLAttributes } from 'react';
 import { JSX } from 'react';
+import { PickersTextFieldProps } from '@mui/x-date-pickers/PickersTextField';
 import { PropsWithChildren } from 'react';
 import * as react from 'react';
 import react__default from 'react';
@@ -28,7 +29,6 @@ import { ReactNode } from 'react';
 import { SxProps } from '@mui/material';
 import { SyntheticEvent } from 'react';
 import { TextField } from '@mui/material';
-import { TextFieldProps } from '@mui/material';
 import { Theme } from '@mui/material';
 import { TypographyVariant } from '@mui/material';
 
@@ -66,12 +66,12 @@ export type ConfirmDialogProps = Omit<DialogProps, "open" | "onClose" | "color">
 export function DatePicker(input: DatePickerProps): JSX.Element;
 
 // @public
-export type DatePickerProps = Omit<DatePickerProps_2<Date, false>, "renderInput"> & {
+export type DatePickerProps = DatePickerProps_2 & {
     helperText?: string;
     error?: boolean;
     required?: boolean;
-    onBlur?: (event: FocusEvent_2<HTMLInputElement | HTMLTextAreaElement>) => void;
-    renderInput?: (params: TextFieldProps) => JSX.Element;
+    onBlur?: PickersTextFieldProps["onBlur"];
+    renderInput?: (params: PickersTextFieldProps) => JSX.Element;
 };
 
 // @public

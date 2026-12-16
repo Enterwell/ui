@@ -43,3 +43,50 @@ test('empty color cells never render a swatch alone', () => {
         assert.equal(renderCell(value), '');
     }
 });
+
+test('server pagination uses explicit MUI X row IDs and reports selection changes', () => {
+    const selected = { type: 'include', ids: new Set([0, 'second']) };
+    const cleared = { type: 'include', ids: new Set() };
+    const states = [];
+
+    function Selection() {
+        const { props, isAnySelected } = useDataGrid({
+            columns: [{ field: 'id' }],
+            checkboxSelection: true,
+            onPage: async () => ({ rows: [] })
+        });
+        assert.equal(props.disableRowSelectionExcludeModel, true);
+        states.push([props.rowSelectionModel, isAnySelected]);
+        if (states.length === 1) props.onRowSelectionModelChange(selected);
+        if (states.length === 2) props.onRowSelectionModelChange(cleared);
+        return null;
+    }
+
+    renderToStaticMarkup(createElement(Selection));
+    assert.deepEqual(states, [
+        [{ type: 'include', ids: new Set() }, false],
+        [selected, true],
+        [cleared, false]
+    ]);
+});
+
+test('boolean filters accept MUI X cell values and distinguish false from an empty filter', () => {
+    function BooleanColumn() {
+        const { props } = useDataGrid({
+            columns: [{ field: 'enabled', customType: 'boolean' }],
+            onPage: async () => ({ rows: [] })
+        });
+        const [operator] = props.columns[0].filterOperators;
+        const item = { field: 'enabled', operator: operator.value };
+        assert.equal(operator.getApplyFilterFn(item), null);
+        for (const value of [false, 'false']) {
+            const matches = operator.getApplyFilterFn({ ...item, value });
+            assert.equal(matches(false), true);
+            assert.equal(matches(true), false);
+            assert.equal(operator.getValueAsString(value), 'Ne');
+        }
+        return null;
+    }
+
+    renderToStaticMarkup(createElement(BooleanColumn));
+});

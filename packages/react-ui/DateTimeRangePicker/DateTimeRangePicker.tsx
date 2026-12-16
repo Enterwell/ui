@@ -1,7 +1,7 @@
-import { Button, Grid, Popover, TextField, type Theme, useMediaQuery } from "@mui/material";
+import { Button, Grid, Popover, TextField, useMediaQuery, useTheme } from "@mui/material";
 import { Stack } from "@mui/system";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { LocalizationProvider, StaticDateRangePicker } from "@mui/x-date-pickers-pro";
-import { AdapterDateFns } from "@mui/x-date-pickers-pro/AdapterDateFnsV3";
 import {
   type Duration,
   endOfDay,
@@ -94,7 +94,8 @@ export function DateTimeRangePicker({
     defaultStartDate,
     defaultEndDate,
   ]);
-  const isDesktop = useMediaQuery((theme: Theme) => theme.breakpoints.up("sm"));
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up("sm"));
 
   // Reset cached value when props change (only when not in popover)
   useEffect(() => {
@@ -248,8 +249,8 @@ export function DateTimeRangePicker({
             maxHeight: { md: "496px" },
             overflow: { md: "hidden" },
             flexDirection: { md: "row", lg: "column" },
+            justifyContent: "center",
           }}
-          justifyContent="center"
         >
           <Grid size={{ xs: 12, md: 3 }}>
             <Stack spacing={1} sx={{ p: 2 }}>
@@ -275,7 +276,7 @@ export function DateTimeRangePicker({
             </Stack>
           </Grid>
           <Grid size={{ xs: 12, md: 9 }} sx={{ maxWidth: "662px", overflow: "hidden" }}>
-            <Stack justifyContent="center">
+            <Stack sx={{ justifyContent: "center" }}>
               <Stack direction="row" spacing={1} sx={{ p: 2, pb: 1 }}>
                 <TextField
                   type="date"
@@ -319,12 +320,6 @@ export function DateTimeRangePicker({
                   disableFuture
                   displayStaticWrapperAs="desktop"
                   calendars={isDesktop ? 2 : 1}
-                  // renderInput={(startProps, endProps) => (
-                  //   <Stack direction="row" spacing={2}>
-                  //     <TextField {...startProps} variant="standard" />
-                  //     <TextField {...endProps} variant="standard" />
-                  //   </Stack>
-                  // )}
                 />
               </LocalizationProvider>
             </Stack>
