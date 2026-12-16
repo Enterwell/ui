@@ -1,22 +1,29 @@
-# Publishing with protected `main`
+# Publishing npm packages
 
-The [npm workflow](workflows/npm-publish.yml) publishes each package, then pushes
-its version and changelog commit to `main`. For manual runs, select `main`.
+## GitHub setup
 
-Before enabling protection, have a repository administrator configure the release account.
+1. In [Settings → Actions → General](https://github.com/Enterwell/ui/settings/actions),
+   under **Workflow permissions**, enable **Allow GitHub Actions to create and
+   approve pull requests**. The workflow only creates and updates PRs. If the
+   setting is locked, check the organization's Actions policy.
+2. Keep the existing `NPM_TOKEN` Actions secret for publishing to npm. GitHub
+   supplies `GITHUB_TOKEN` for opening PRs, tagging commits and creating releases.
+3. Once the new workflows are on `main`, require pull requests on `main` as usual.
+   CI needs no exception to branch protection. Keep force pushes to `main` disabled.
 
-1. Give a dedicated release account write access to this repository. Create a
-   fine-grained personal access token for that account limited to this repository
-   with **Contents** set to **Read and write**.
-2. Save the token as the Actions secret `GH_TOKEN`. Keep `NPM_TOKEN` for npm.
-3. In the [branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-   for `main`, add the account to **Allow specified actors to bypass required pull requests**.
-   If pushes are restricted, allow the account to push as well. Check that other
-   rules, including required checks, allow the automated commit. Leave force pushes disabled.
+## Release process
 
-When `main` is protected, a missing `GH_TOKEN` stops the job before npm publication.
-The check cannot verify that the account is exempt from every rule. If the push
-fails after publication, check the published npm version before retrying.
+- Merging package changes into `main` opens or updates a single PR from
+  `release/npm` to `main`. Each package with files in its `changes` directory
+  gets a version bump and changelog entry. Reserve this branch for automation.
+- Review the versions, release notes and removed change files. If GitHub prompts
+  for approval to run checks, select **Approve workflows to run**.
+- Merge the PR on GitHub to publish. The workflow builds the merged commit and
+  publishes only packages whose versions changed. It creates GitHub releases and
+  updates the corresponding version, major and minor tags.
+- Closing the PR without merging publishes nothing. A manual run of **Publish npm
+  packages** on `main` only prepares a PR.
 
-On an unprotected `main`, the workflow falls back to `GITHUB_TOKEN` when `GH_TOKEN`
-is absent. Tags and GitHub releases always use `GITHUB_TOKEN`.
+If publication fails, check npm and the GitHub tags before retrying failed jobs.
+If npm already has that version, finish the missing tags or release from the
+merged commit. npm versions cannot be published twice.
