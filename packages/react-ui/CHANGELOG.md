@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _NOTE: This is an automatically generated file. Do not modify contents of this file manually._
 
+## [0.20.2] - 2026-12-16
+### Fixed
+- [SplitButton] Label the menu control and restore focus on Escape
+- [PageDrawer] Label the drawer toggle for screen readers
+- [SearchHeader] Label the search input and icon buttons for screen readers
+
 ## [0.20.1] - 2026-12-16
 ### Fixed
 - Missing repository link on npm
