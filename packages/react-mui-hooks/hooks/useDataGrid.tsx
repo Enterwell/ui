@@ -2,7 +2,7 @@ import {
     type ComponentPropsWithRef,
     type PropsWithChildren,
     isValidElement,
-    KeyboardEvent,
+    type KeyboardEvent,
     useEffect,
     useMemo,
     useRef,
@@ -15,31 +15,31 @@ import {
     Typography,
     Grid,
     useTheme,
-    Theme,
+    type Theme,
     lighten
 } from '@mui/material';
-import {
-    type GridCallbackDetails,
-    type GridColumnVisibilityModel,
-    type GridRowSelectionModel,
-    type GridCellParams,
-    type GridFilterOperator,
-    type GridFilterInputValueProps,
-    type GridFilterItem,
-    type GridColDef,
-    type GridTreeNode,
-    type MuiEvent,
-    type GridSortModel,
-    type GridPaginationModel,
-    type GridValidRowModel,
-    type DataGridPro,
-    type DataGridProProps,
-    type GridLocaleText,
-    type GridRowScrollEndParams,
-    type GridDensity,
-    type GridFilterModel,
-    type GridColumnResizeParams,
-    type GridColumnOrderChangeParams,
+import type {
+    GridCallbackDetails,
+    GridColumnVisibilityModel,
+    GridRowSelectionModel,
+    GridCellParams,
+    GridFilterOperator,
+    GridFilterInputValueProps,
+    GridFilterItem,
+    GridColDef,
+    GridTreeNode,
+    MuiEvent,
+    GridSortModel,
+    GridPaginationModel,
+    GridValidRowModel,
+    DataGridPro,
+    DataGridProProps,
+    GridLocaleText,
+    GridRowScrollEndParams,
+    GridDensity,
+    GridFilterModel,
+    GridColumnResizeParams,
+    GridColumnOrderChangeParams,
     GridPinnedColumnFields,
     GridProSlotsComponent,
     GridColumnHeaderParams,
@@ -145,6 +145,7 @@ type ExtendedGridRenderCellParams = Omit<GridCellParams<GridValidRowModel, unkno
 export type ExtendedGridColDef = GridColDef<GridValidRowModel> & {
     /** The `color` renderer expects `{ value: string, color?: string }` with a label and an optional CSS color. */
     customType?: 'datetime' | 'enum' | 'actions' | 'date' | 'boolean' | 'html' | 'color'
+    // biome-ignore lint/suspicious/noExplicitAny: Enum keys are defined by the consumer.
     enum?: { get: (value: any) => { label: string } | undefined },
 };
 
@@ -177,6 +178,7 @@ export type TypedSortModel<T> = (GridSortModel[number] & {
 
 type CellRendererProps = {
     customType?: ExtendedGridColDef['customType'],
+    // biome-ignore lint/suspicious/noExplicitAny: Custom cells accept the grid’s heterogeneous row values.
     value?: any,
     width?: number,
     rowHeight?: number,
@@ -230,7 +232,7 @@ function CellRenderer({
         return <ColorCell value={value} {...rest} />;
     }
     if (customType === 'html') {
-        // eslint-disable-next-line react/no-danger
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: The opt-in HTML column accepts trusted markup from the caller.
         return <div dangerouslySetInnerHTML={value} />;
     }
     // TODO: Allow customization (inject custom-cutomTypes)
@@ -302,7 +304,7 @@ function resolveCustomTypeOperators(column: ExtendedGridColDef): { filterOperato
  * @param props - The props.
  */
 // GridColumnHeaderParams<R, V, F>
-function headerRenderer({ colDef }: GridColumnHeaderParams<GridValidRowModel, any, any>) {
+function headerRenderer({ colDef }: GridColumnHeaderParams<GridValidRowModel>) {
     return (
         <Typography color="primary" sx={{ fontWeight: 600 }} noWrap>
             {colDef.headerName}
@@ -330,6 +332,7 @@ export type UseDataGridProps = {
     pageSize?: number,
     columnVisibilityModel?: GridColumnVisibilityModel,
     defaultSort?: GridSortModel,
+    // biome-ignore lint/suspicious/noExplicitAny: Preserve the published handler type across grid row models.
     onRowClick?: any,
     /**
      * @defaultValue `compact` on mobile devices and `standard` on desktop
@@ -416,12 +419,13 @@ export function useDataGrid({
     }>({ totalRows: 0, pages: {} });
     const theme = useTheme();
 
-    // Changing the query invalidates every pending page, including infinite scroll requests.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: Each new query invalidates all pending pages, including infinite scroll requests.
     useEffect(() => {
         const pending = pendingPages.current;
         return () => pending.clear();
     }, [query]);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: Inline onPage callbacks must not trigger a new request on every render.
     useEffect(() => {
         if (pageIndex < 0) return;
 
@@ -463,7 +467,6 @@ export function useDataGrid({
         }
 
         loadPage();
-        // Consumers can pass an inline onPage. Only changes to the page or query trigger loading.
     }, [pageIndex, query]);
 
     /**
@@ -495,7 +498,7 @@ export function useDataGrid({
      */
     const handleFilterModelChange = (data: GridFilterModel) => {
         // If the filter items have no value selected just yet, don't make a state change
-        if (!!data.items.length && data.items.every((item) => item.value == null)) return;
+        if (data.items.length && data.items.every((item) => item.value == null)) return;
 
         // If the filter items with value are the same ones already
         // in the state, don't make a state change
@@ -514,7 +517,7 @@ export function useDataGrid({
     // Column visibility
     const [columnVisibility, setColumnVisibility] = useState(() => {
         const savedColumnVisibility = localStorage.getItem(`${columnVisibilityLocalStorageKey}-${tableId}`);
-        return Boolean(tableId) && savedColumnVisibility !== null
+        return tableId && savedColumnVisibility !== null
             ? JSON.parse(savedColumnVisibility)
             : columnVisibilityModel
     });
@@ -534,24 +537,21 @@ export function useDataGrid({
         }
     };
 
-    /**
-     * Handles the default column visibility model changing.
-     * @param newVisibility - The new visibility model.
-     */
-    const handleDefaultColumnVisibilityChange = (newVisibility: GridColumnVisibilityModel) => {
-        if (!(Boolean(tableId) && localStorage.getItem(`${columnVisibilityLocalStorageKey}-${tableId}`) !== null)) {
-            console.debug('Setting default visibility', newVisibility);
-            setColumnVisibility(newVisibility);
-        }
-    };
-
-    const columnVisibilityModelMemo = useMemo(() => columnVisibility, [columnVisibilityModel]);
-
+    // Inline defaults can have a new identity on every render. Reapply them only
+    // when their values change, and never override a saved user preference.
+    const previousDefaults = useRef(columnVisibilityModel);
     useEffect(() => {
-        if (columnVisibilityModel) {
-            handleDefaultColumnVisibilityChange(columnVisibilityModel);
+        const previous = previousDefaults.current;
+        previousDefaults.current = columnVisibilityModel;
+        if (!columnVisibilityModel || previous === columnVisibilityModel) return;
+        const fields = Object.keys(columnVisibilityModel);
+        if (previous && fields.length === Object.keys(previous).length &&
+            fields.every(field => previous[field] === columnVisibilityModel[field])) return;
+
+        if (!tableId || localStorage.getItem(`${columnVisibilityLocalStorageKey}-${tableId}`) === null) {
+            setColumnVisibility(columnVisibilityModel);
         }
-    }, [columnVisibilityModelMemo]);
+    }, [columnVisibilityModel, tableId]);
 
     const allRows = Object.values(rows.pages).flat();
 
@@ -665,7 +665,7 @@ export function useDataGrid({
         }
 
         return columnsAdjusted;
-    }, [tableId, columns, headerRenderer, rowHeight]);
+    }, [tableId, columns, rowHeight]);
 
     /**
      * Handles rows scroll end action.
@@ -691,7 +691,7 @@ export function useDataGrid({
     // Column pinning
     const [pinnedColumns, setPinnedColumns] = useState(() => {
         const savedPinnedColumns = localStorage.getItem(`${columnPinningLocalStorageKey}-${tableId}`);
-        return Boolean(tableId) && savedPinnedColumns != null
+        return tableId && savedPinnedColumns != null
             ? JSON.parse(savedPinnedColumns)
             : null
     });
@@ -727,7 +727,7 @@ export function useDataGrid({
             rows: allRows,
             rowCount: rows.totalRows,
             pageSizeOptions: [pageSize],
-            density: !!density ? density : (isMobile ? 'compact' : 'standard'),
+            density: density ?? (isMobile ? 'compact' : 'standard'),
             sx: (theme: Theme) => ({
                 '& .MuiDataGrid-row': {
                     cursor: onRowClick !== undefined ? 'pointer' : 'default'

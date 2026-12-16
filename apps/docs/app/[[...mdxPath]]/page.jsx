@@ -1,6 +1,4 @@
-/* eslint-disable react-hooks/rules-of-hooks -- false positive, useMDXComponents/useTOC are not react hooks */
-
-import { useMDXComponents } from 'nextra-theme-docs'
+import { useMDXComponents as getMDXComponents } from 'nextra-theme-docs'
 import { generateStaticParamsFor, importPage } from 'nextra/pages'
 
 export const generateStaticParams = generateStaticParamsFor('mdxPath')
@@ -14,12 +12,12 @@ export async function generateMetadata(props) {
 export default async function Page(props) {
   const params = await props.params
   const result = await importPage(params.mdxPath)
-  const { default: MDXContent, useTOC, metadata, title } = result
+  const { default: MDXContent, useTOC: getTOC, metadata, title } = result
 
-  const Wrapper = useMDXComponents().wrapper
+  const Wrapper = getMDXComponents().wrapper
 
   return (
-    <Wrapper toc={useTOC?.() ?? []} metadata={metadata} title={title}>
+    <Wrapper toc={getTOC?.() ?? []} metadata={metadata} title={title}>
       <MDXContent {...props} params={params} />
     </Wrapper>
   )

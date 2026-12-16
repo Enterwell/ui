@@ -1,6 +1,6 @@
 'use client';
 
-import { TypedExtendedGridColDef, useDataGrid } from '@enterwell/react-mui-hooks';
+import { type TypedExtendedGridColDef, useDataGrid } from '@enterwell/react-mui-hooks';
 import { DataGridPro, type DataGridProProps } from '@mui/x-data-grid-pro';
 import { useEffect } from 'react';
 
@@ -48,6 +48,7 @@ export function ExampleUseDataGrid() {
     });
     const dataGridProps = props as DataGridProProps;
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: Load once on mount. The grid returns a new refresh function on each render.
     useEffect(() => {
         refreshTable();
     }, []);

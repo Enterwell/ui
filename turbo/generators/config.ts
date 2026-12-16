@@ -35,14 +35,14 @@ function hookTemplate(packageName: string) {
       },
       {
         type: "add",
-        path: `apps/docs/pages/${packageName}/hooks/{{kebabCase name}}.mdx`,
+        path: `apps/docs/content/${packageName}/hooks/{{kebabCase name}}.mdx`,
         templateFile: `templates/${packageName.substring(0, packageName.length - 1)}DocsPage.hbs`,
       },
       // Changelog
       {
         type: 'modify',
         path: `packages/${packageName}/.changelog.json`,
-        transform: (content: string, data: any) => {
+        transform: (content: string, data: { name: string }) => {
           const hookName = camelCase(data.name);
 
           const parsedConfiguration = JSON.parse(content);
@@ -59,7 +59,6 @@ function hookTemplate(packageName: string) {
   }
 }
 
-// eslint-disable-next-line import/no-default-export -- Turbo generators require default export
 export default function generator(plop: PlopTypes.NodePlopAPI): void {
   plop.setGenerator("component", {
     description: "Adds a new component",
@@ -96,14 +95,14 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
       },
       {
         type: "add",
-        path: "apps/docs/pages/react-ui/components/{{kebabCase name}}.mdx",
+        path: "apps/docs/content/react-ui/components/{{kebabCase name}}.mdx",
         templateFile: "templates/componentDocsPage.hbs",
       },
       // Changelog
       {
         type: 'modify',
         path: 'packages/react-ui/.changelog.json',
-        transform: (content: string, data: any) => {
+        transform: (content: string, data: { name: string }) => {
           const componentName = pascalCase(data.name);
 
           const parsedConfiguration = JSON.parse(content);

@@ -5,8 +5,8 @@
 ```ts
 
 import { MutableRefObject } from 'react';
-import * as react from 'react';
-import { useEffect } from 'react';
+import { RefObject } from 'react';
+import { useLayoutEffect } from 'react';
 
 // @public
 export type MaybeRef<T> = T | MutableRefObject<T>;
@@ -24,7 +24,7 @@ export function useDebounce<T>(value: T, delay: number): T;
 export function useDebouncedEffect(effect: Function, deps: unknown[], delay: number): void;
 
 // @public
-export const useIsomorphicLayoutEffect: typeof useEffect;
+export const useIsomorphicLayoutEffect: typeof useLayoutEffect;
 
 // @public
 export function useMutationObserver(target: MaybeRef<Element | null | undefined>, callback: MutationCallback, options?: MutationObserverInit): {
@@ -42,7 +42,7 @@ export type UsePromiseResult<T> = {
 };
 
 // @public
-export function useResizeObserver<T extends Element = any>(callback: (element: any, entry: ResizeObserverEntry) => void): react.RefObject<T | null>;
+export function useResizeObserver<T extends Element = any>(callback: (element: any, entry: ResizeObserverEntry) => void): RefObject<T | null>;
 
 // (No @packageDocumentation comment for this package)
 

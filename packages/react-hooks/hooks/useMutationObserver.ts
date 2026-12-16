@@ -1,4 +1,4 @@
-import { MutableRefObject, useCallback, useEffect, useRef } from 'react'
+import { type MutableRefObject, useCallback, useEffect, useRef } from 'react'
 
 /**
  * A type that represents either a React ref or a DOM node.
@@ -9,7 +9,7 @@ export type MaybeRef<T> = T | MutableRefObject<T>
 function isRef(obj: unknown): boolean {
     return obj !== null &&
         typeof obj === 'object' &&
-        Object.prototype.hasOwnProperty.call(obj, 'current');
+        Object.hasOwn(obj, 'current');
 }
 
 function unRef<T = HTMLElement>(target: MaybeRef<T>): T {

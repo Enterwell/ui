@@ -1,8 +1,7 @@
 import { rehypeComponent } from './lib/rehype-component.js';
 import nextra from 'nextra';
 
-// Node 25 exposes a partial localStorage global without a backing file in this
-// environment. Server build tooling should see browser storage as unavailable.
+// Keep server-side builds independent of Node's localStorage implementation.
 Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
   value: undefined
@@ -21,9 +20,6 @@ const withNextra = nextra({
 const nextConfig = {
   output: 'export',
   basePath: "/ui",
-  // eslint: {
-  //   ignoreDuringBuilds: true
-  // },
   images: {
     unoptimized: true,
     remotePatterns: [

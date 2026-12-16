@@ -27,7 +27,7 @@ const ScrollLoadOffset = 100;
  * @param array - The input array.
  * @returns Returns new array.
  */
-function distinctByValue<T extends { value: any }>(array: T[]) {
+function distinctByValue<T extends SelectItem>(array: T[]) {
   const a = array.concat();
   for (let i = 0; i < a.length; ++i) {
     for (let j = i + 1; j < a.length; ++j) {
@@ -131,11 +131,10 @@ export function Select<
   // Used to display loading icon when calling a callback for new data.
   const [loading, setLoading] = useState(false);
 
-  // When items are loaded, stop displaying loading icon.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: New options or a changed page size end the loading state.
   useEffect(() => setLoading(false), [options, pageSize]);
 
-  // Handle the debounced input change.
-  // This will request first page from server.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Only a new search should fetch page one, even with an inline onPage callback.
   useEffect(() => {
     if (debouncedText !== null && onPage) {
       if (!pageSize) {
@@ -237,6 +236,7 @@ export function Select<
 
   const DecoratedPaper = useMemo(
     () =>
+      // biome-ignore lint/correctness/noComponentHookFactories: Memoize the MUI slot until the decorators change.
       function DecoratedPaper({ children, ...props }: PaperProps) {
         return (
           <Paper {...props}>

@@ -31,7 +31,7 @@ export function useControllableState<T>(value: T | undefined, defaultValue?: T |
                 setState(nextValue);
             }
         },
-        [isControlled, setValueCallback, value, setState]
+        [isControlled, setValueCallback, value]
     );
 
     return [currentValue, setValue] as const;

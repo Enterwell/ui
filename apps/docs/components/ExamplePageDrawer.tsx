@@ -9,7 +9,9 @@ export function ExamplePageDrawer() {
     return (
         <div className="max-h-72 overflow-y-auto">
             <div className='flex flex-col items-center justify-center'>
-                {(Array(100).fill(0)).map((_, i) => (<div>Page content {i}</div>))}
+                {Array.from({ length: 100 }, (_, i) => `Page content ${i}`).map(text => (
+                    <div key={text}>{text}</div>
+                ))}
             </div>
             {/* // @highlight-start */}
             <PageDrawer

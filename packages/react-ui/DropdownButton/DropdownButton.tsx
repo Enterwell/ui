@@ -25,6 +25,7 @@ export type DropdownButtonOption = {
 export type DropdownButtonProps = Omit<ButtonProps, "onClick"> & {
   options?: DropdownButtonOption[];
   icon?: ReactElement;
+  // biome-ignore lint/suspicious/noExplicitAny: Keep the published event and value types compatible with existing handlers.
   onClick?: (event: any, value: any) => void;
 };
 

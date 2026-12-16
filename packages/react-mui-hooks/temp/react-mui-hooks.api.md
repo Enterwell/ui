@@ -27,9 +27,7 @@ export type ExtendedGridColDef = GridColDef<GridValidRowModel> & {
 };
 
 // @public
-export type TypedColVisibilityModel<T> = GridColumnVisibilityModel & {
-    [K in keyof Partial<T>]: boolean;
-};
+export type TypedColVisibilityModel<T> = GridColumnVisibilityModel & { [K in keyof Partial<T>]: boolean; };
 
 // @public
 export type TypedExtendedGridColDef<T> = ExtendedGridColDef & {

@@ -18,14 +18,15 @@ import { ComponentType } from 'react';
 import { DatePickerProps as DatePickerProps_2 } from '@mui/x-date-pickers/DatePicker';
 import { DialogProps } from '@mui/material';
 import { FocusEvent as FocusEvent_2 } from 'react';
+import { ForwardRefExoticComponent } from 'react';
 import { HTMLAttributes } from 'react';
 import { JSX } from 'react';
 import { PickersTextFieldProps } from '@mui/x-date-pickers/PickersTextField';
 import { PropsWithChildren } from 'react';
-import * as react from 'react';
-import react__default from 'react';
+import React$1 from 'react';
 import { ReactElement } from 'react';
 import { ReactNode } from 'react';
+import { RefAttributes } from 'react';
 import { SxProps } from '@mui/material';
 import { SyntheticEvent } from 'react';
 import { TextField } from '@mui/material';
@@ -33,7 +34,7 @@ import { Theme } from '@mui/material';
 import { TypographyVariant } from '@mui/material';
 
 // @public
-export function ConfirmButton(input: ConfirmButtonProps): react.JSX.Element;
+export function ConfirmButton(input: ConfirmButtonProps): JSX.Element;
 
 // @public
 export type ConfirmButtonProps = Omit<ButtonProps, "onClick" | "slots" | "slotProps"> & Pick<ConfirmDialogProps, DialogDestructuredPropKeys> & {
@@ -48,7 +49,7 @@ export type ConfirmButtonProps = Omit<ButtonProps, "onClick" | "slots" | "slotPr
 };
 
 // @public
-export function ConfirmDialog(input: ConfirmDialogProps): react.JSX.Element;
+export function ConfirmDialog(input: ConfirmDialogProps): JSX.Element;
 
 // @public
 export type ConfirmDialogProps = Omit<DialogProps, "open" | "onClose" | "color"> & {
@@ -75,7 +76,7 @@ export type DatePickerProps = DatePickerProps_2 & {
 };
 
 // @public
-export function DateTimeRangePicker(input: DateTimeRangePickerProps): react.JSX.Element;
+export function DateTimeRangePicker(input: DateTimeRangePickerProps): JSX.Element;
 
 // @public
 export type DateTimeRangePickerPreselectOption = {
@@ -99,7 +100,7 @@ export type DateTimeRangePickerProps = Omit<ComponentProps<typeof TextField>, "o
 export type DialogDestructuredPropKeys = "header" | "message" | "color" | "confirmButtonText";
 
 // @public
-export function DropdownButton(input: DropdownButtonProps): react.JSX.Element;
+export function DropdownButton(input: DropdownButtonProps): JSX.Element;
 
 // @public
 export type DropdownButtonOption = {
@@ -115,19 +116,19 @@ export type DropdownButtonProps = Omit<ButtonProps, "onClick"> & {
 };
 
 // @public
-export function ItemAccordion(props: AccordionProps): react.JSX.Element;
+export function ItemAccordion(props: AccordionProps): JSX.Element;
 
 // @public
-export function ItemAccordionActions(props: AccordionActionsProps): react.JSX.Element;
+export function ItemAccordionActions(props: AccordionActionsProps): JSX.Element;
 
 // @public
-export function ItemAccordionDetails(props: AccordionDetailsProps): react.JSX.Element;
+export function ItemAccordionDetails(props: AccordionDetailsProps): JSX.Element;
 
 // @public
-export function ItemAccordionSummary(props: AccordionSummaryProps): react.JSX.Element;
+export function ItemAccordionSummary(props: AccordionSummaryProps): JSX.Element;
 
 // @public
-export function PageDrawer(input: PageDrawerProps): react.JSX.Element;
+export function PageDrawer(input: PageDrawerProps): JSX.Element;
 
 // @public
 export type PageDrawerProps = HTMLAttributes<HTMLDivElement> & {
@@ -152,7 +153,7 @@ export type PageDrawerProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 // @public
-export function SearchHeader(input: SearchHeaderProps): react__default.JSX.Element;
+export function SearchHeader(input: SearchHeaderProps): React$1.JSX.Element;
 
 // @public
 export type SearchHeaderProps = {
@@ -163,7 +164,7 @@ export type SearchHeaderProps = {
 };
 
 // @public
-export function Select<T extends SelectItem, ChipComponent extends React.ElementType = ChipTypeMap["defaultComponent"]>(input: SelectProps<T, ChipComponent>): react.JSX.Element;
+export function Select<T extends SelectItem, ChipComponent extends React.ElementType = ChipTypeMap["defaultComponent"]>(input: SelectProps<T, ChipComponent>): JSX.Element;
 
 // @public
 export type SelectItem = {
@@ -197,13 +198,13 @@ export type SelectProps<T extends SelectItem, ChipComponent extends React.Elemen
 };
 
 // @public
-export function SideNav(input: SideNavProps): react.JSX.Element;
+export function SideNav(input: SideNavProps): JSX.Element;
 
 // @public
-export function SideNavItem(input: SideNavItemProps): react.JSX.Element;
+export function SideNavItem(input: SideNavItemProps): JSX.Element;
 
 // @public
-export function SideNavItemGroup(input: SideNavItemGroupProps): react.JSX.Element;
+export function SideNavItemGroup(input: SideNavItemGroupProps): JSX.Element;
 
 // @public
 export type SideNavItemGroupProps = PropsWithChildren<{
@@ -228,7 +229,7 @@ export type SideNavProps = AppBarProps & {
 };
 
 // @public
-export const SplitButton: react.ForwardRefExoticComponent<Omit<SplitButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+export const SplitButton: ForwardRefExoticComponent<Omit<SplitButtonProps, "ref"> & RefAttributes<HTMLButtonElement>>;
 
 // @public
 export type SplitButtonProps = Omit<ButtonGroupProps, "onChange" | "onClick"> & {
@@ -248,7 +249,7 @@ export type SplitButtonProps = Omit<ButtonGroupProps, "onChange" | "onClick"> & 
 };
 
 // @public
-export function TimeInput(input: TimeInputProps): react.JSX.Element;
+export function TimeInput(input: TimeInputProps): JSX.Element;
 
 // @public
 export type TimeInputProps = ComponentProps<typeof TextField> & {

@@ -7,6 +7,7 @@ import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect';
  * @returns The ref.
  * @public
  */
+// biome-ignore lint/suspicious/noExplicitAny: Preserve the public default for consumers that attach the ref to different elements.
 export function useResizeObserver<T extends Element = any>(callback: (element: any, entry: ResizeObserverEntry) => void) {
     const ref = useRef<T>(null);
 

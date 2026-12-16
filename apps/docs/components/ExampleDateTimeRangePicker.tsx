@@ -4,7 +4,7 @@ import { DateTimeRangePicker } from '@enterwell/react-ui';
 import { useState } from 'react';
 
 export function ExampleDateTimeRangePicker() {
-    const [start, setStart] = useState<Date>(new Date(new Date().getTime() - 1000 * 60 * 60 * 24));
+    const [start, setStart] = useState<Date>(new Date(Date.now() - 1000 * 60 * 60 * 24));
     const [end, setEnd] = useState<Date>(new Date());
 
     return (

@@ -1,4 +1,4 @@
-import { SVGProps } from "react"
+import type { SVGProps } from "react"
 
 export const MuiIcon = (props: SVGProps<SVGSVGElement>) => (
     <svg
@@ -9,6 +9,7 @@ export const MuiIcon = (props: SVGProps<SVGSVGElement>) => (
         viewBox="0 0 36 32"
         {...props}
     >
+        <title>MUI</title>
         <path
             fill="currentColor"
             fillRule="evenodd"

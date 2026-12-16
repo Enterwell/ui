@@ -9,10 +9,6 @@
 			"path": "apps/docs"
 		},
 		{
-			"name": "📦 eslint-config-custom",
-			"path": "packages/eslint-config-custom"
-		},
-		{
 			"name": "📦 @enterwell/react-hooks",
 			"path": "packages/react-hooks"
 		},
@@ -29,5 +25,7 @@
 			"path": "packages/tsconfig"
 		}
 	],
-	"settings": {}
+	"extensions": {
+		"recommendations": ["biomejs.biome"]
+	}
 }

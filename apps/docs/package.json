@@ -5,10 +5,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "postbuild": "pagefind --site .next/server/app --output-path out/_pagefind",
-    "start": "next start"
+    "start": "next start",
+    "lint": "biome lint ."
   },
   "repository": {
     "type": "git",
@@ -37,7 +38,7 @@
     "@mui/x-date-pickers-pro": "9.19.0",
     "classix": "2.2.29",
     "comment-parser": "1.4.11",
-    "next": "15.5.31",
+    "next": "16.5.2",
     "nextra": "4.6.1",
     "nextra-theme-docs": "4.6.1",
     "react": "19.3.1",
@@ -45,16 +46,15 @@
     "tailwindcss-animate": "1.0.7"
   },
   "devDependencies": {
-    "@next/eslint-plugin-next": "15.5.31",
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.3.4",
-    "@types/node": "24.13.2",
+    "@types/node": "26.6.12",
     "@types/react-dom": "19.3.0",
-    "pagefind": "1.5.2",
+    "pagefind": "1.6.0",
     "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "unist-builder": "4.0.0",
-    "unist-util-visit": "5.1.0"
+    "unist-util-visit": "5.2.0"
   }
 }

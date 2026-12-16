@@ -9,7 +9,7 @@ import Image from 'next/image';
 import { Search } from 'nextra/components'
 import { theme } from "../components/theme";
 import { ThemeProvider } from "@mui/material";
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 
 /*
       <>

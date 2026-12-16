@@ -21,7 +21,7 @@ export function ExampleUseResizeObserver() {
                     <li key={item}>{item}</li>
                 ))}
             </ul>
-            <button onClick={() => setItems((curr) => [...curr, curr.length + 1])}>Add item</button>
+            <button type="button" onClick={() => setItems((curr) => [...curr, curr.length + 1])}>Add item</button>
         </div>
     );
 }
