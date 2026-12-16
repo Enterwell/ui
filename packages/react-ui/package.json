@@ -24,7 +24,7 @@
     "lint": "biome check ."
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.16",
+    "@biomejs/biome": "2.6.11",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@enterwell/react-hooks": "workspace:*",
