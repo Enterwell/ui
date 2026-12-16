@@ -3,9 +3,9 @@ import {
     type PropsWithChildren,
     isValidElement,
     KeyboardEvent,
-    useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState
 } from 'react';
 import {
@@ -401,47 +401,70 @@ export function useDataGrid({
 }: UseDataGridProps): UseDataGridResponse {
     const defaultSortOrFirst: GridSortModel | undefined = defaultSort || (columns.length > 0 ? [{ field: columns[0].field, sort: 'asc' }] : undefined);
 
-    const [loading, setLoading] = useState<number[]>([]);
-    const [rows, setRows] = useState<{ totalRows: number, pages: { [pageIndex: number]: GridValidRowModel[] } }>({
-        totalRows: 0,
-        pages: {}
-    });
     const [pageIndex, setPageIndex] = useState(-1);
     const [sortModel, setSortModel] = useState<GridSortModel | undefined>(defaultSortOrFirst);
     const [filterModel, setFilterModel] = useState<GridFilterModel | undefined>(undefined);
+    const [refresh, setRefresh] = useState(0);
+    const query = useMemo(() => ({ sortModel, filterModel, pageSize, infiniteLoading, refresh }),
+        [sortModel, filterModel, pageSize, infiniteLoading, refresh]);
+    const pendingPages = useRef(new Map<number, symbol>());
+    const [loading, setLoading] = useState(false);
+    const [rows, setRows] = useState<{
+        query?: typeof query,
+        totalRows: number,
+        pages: { [pageIndex: number]: GridValidRowModel[] }
+    }>({ totalRows: 0, pages: {} });
     const theme = useTheme();
 
-    /**
-     * Requests new page to be loaded.
-     * @param page - The page index to load.
-     * @param clearCache - If set to true, we will not keep existing pages cache.
-     */
-    const handleLoadPage = useCallback(async (page: number, clearCache: boolean) => {
-        if (loading.includes(page)) return;
+    // Changing the query invalidates every pending page, including infinite scroll requests.
+    useEffect(() => {
+        const pending = pendingPages.current;
+        return () => pending.clear();
+    }, [query]);
 
-        try {
-            setLoading((current) => [...current, page]);
-            console.debug('Loading page', page, 'with sort', sortModel);
+    useEffect(() => {
+        if (pageIndex < 0) return;
 
-            const response = await onPage(Math.max(page, 0), pageSize, sortModel, filterModel);
-            const pageIndexOrZero = page <= 0 ? 0 : page;
+        const pending = pendingPages.current;
+        if (!query.infiniteLoading) pending.clear();
+        const request = Symbol();
+        const isCurrent = () => pending.get(pageIndex) === request;
+        pending.set(pageIndex, request);
+        setLoading(true);
 
-            console.debug('Loaded page', page);
-            setRows((current) => {
-                const pages = clearCache ? {} : { ...current.pages };
-                pages[pageIndexOrZero] = response.rows;
-                return ({
-                    totalRows: response.totalRowsCount
-                        ?? (response.rows.length < pageSize
-                            ? (pageIndexOrZero * pageSize) + response.rows.length
-                            : (pageIndexOrZero + 1) * pageSize + 1),
-                    pages
+        async function loadPage() {
+            try {
+                const response = await onPage(pageIndex, query.pageSize, query.sortModel, query.filterModel);
+                if (!isCurrent()) return;
+
+                setRows((current) => {
+                    const append = query.infiniteLoading && current.query === query;
+                    const pages = append ? { ...current.pages } : {};
+                    pages[pageIndex] = response.rows;
+                    // An earlier page can finish after a later one, even with gaps in the cache.
+                    const hasLaterPage = append && Object.keys(current.pages).some((key) => Number(key) > pageIndex);
+                    const inferredCount = response.rows.length < query.pageSize
+                        ? pageIndex * query.pageSize + response.rows.length
+                        : (pageIndex + 1) * query.pageSize + 1;
+                    return {
+                        query,
+                        pages,
+                        totalRows: response.totalRowsCount ?? (hasLaterPage ? current.totalRows : inferredCount)
+                    };
                 });
-            });
-        } finally {
-            setLoading((current) => current.filter((p) => p !== page));
+            } catch (error) {
+                if (isCurrent()) throw error;
+            } finally {
+                if (isCurrent()) {
+                    pending.delete(pageIndex);
+                    setLoading(pending.size > 0);
+                }
+            }
         }
-    }, [pageSize, sortModel, filterModel, onPage, loading]);
+
+        loadPage();
+        // Consumers can pass an inline onPage. Only changes to the page or query trigger loading.
+    }, [pageIndex, query]);
 
     /**
      * Handles the table refresh. This will go back to the first page and request a new one.
@@ -449,9 +472,8 @@ export function useDataGrid({
      * @param keepPage - If set to true, when table is refreshed, page will remain selected; returns to first page if set to false.
      */
     const handleTableRefresh = (keepPage = false) => {
-        if (!keepPage) setPageIndex(-1);
-
-        handleLoadPage(keepPage ? pageIndex : -1, true);
+        setPageIndex(keepPage ? Math.max(pageIndex, 0) : 0);
+        setRefresh((current) => current + 1);
     };
 
     /**
@@ -462,14 +484,7 @@ export function useDataGrid({
         // To stop random firing after component mounts from making request
         if (data === sortModel) return;
 
-        // Having no sort model, after having default sort model, requires no BE request
-        if (!data.length
-            && (sortModel?.length && sortModel?.at(0)?.field === defaultSortOrFirst?.at(0)?.field)
-            && (sortModel?.length && sortModel?.at(0)?.sort === defaultSortOrFirst?.at(0)?.sort)) {
-            setSortModel(data);
-            return;
-        }
-
+        if (infiniteLoading || pageIndex < 0) setPageIndex(0);
         setSortModel(data);
     };
 
@@ -492,7 +507,7 @@ export function useDataGrid({
             return;
         }
 
-        setPageIndex(-1);
+        setPageIndex(0);
         setFilterModel(data);
     };
 
@@ -537,15 +552,6 @@ export function useDataGrid({
             handleDefaultColumnVisibilityChange(columnVisibilityModel);
         }
     }, [columnVisibilityModelMemo]);
-
-    /**
-     * Triggering the page load if the page index, sort model or the filter model have changed.
-     */
-    useEffect(() => {
-        if (pageIndex < 0 && sortModel === defaultSortOrFirst) return;
-
-        handleLoadPage(pageIndex, !infiniteLoading);
-    }, [pageIndex, sortModel, filterModel]);
 
     const allRows = Object.values(rows.pages).flat();
 
@@ -752,7 +758,7 @@ export function useDataGrid({
             filterDebounceMs: 500,
             onFilterModelChange: handleFilterModelChange,
             hideFooterSelectedRowCount: true,
-            loading: loading.length > 0,
+            loading,
             localeText: {
                 noRowsLabel: 'Nema zapisa',
                 ...localeText
