@@ -15,7 +15,6 @@ import {
     Typography,
     Grid,
     useTheme,
-    LinearProgress,
     Theme,
     lighten
 } from '@mui/material';
@@ -34,13 +33,12 @@ import {
     type GridPaginationModel,
     type GridValidRowModel,
     type DataGridPro,
-    type GridSortItem,
+    type DataGridProProps,
     type GridLocaleText,
     type GridRowScrollEndParams,
     type GridDensity,
     type GridFilterModel,
     type GridColumnResizeParams,
-    type GridPinnedColumns,
     type GridColumnOrderChangeParams,
     GridPinnedColumnFields,
     GridProSlotsComponent,
@@ -49,7 +47,6 @@ import {
 import { useResizeObserver } from '@enterwell/react-hooks';
 import { format } from 'date-fns';
 import { Select } from '@enterwell/react-ui';
-import { GridProSlotProps } from '@mui/x-data-grid-pro/models/gridProSlotProps';
 
 const DISPLAY_DATETIME_FORMAT = "dd.MM.yyyy. HH:mm:ss";
 const DISPLAY_DATE_FORMAT = "dd.MM.yyyy.";
@@ -113,7 +110,7 @@ function ColorCell({ value, width, rowHeight }: {
     const color = value.color?.trim();
 
     return (
-        <Stack direction="row" spacing={1} alignItems="center" style={{ width, height: rowHeight, minWidth: 0 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }} style={{ width, height: rowHeight, minWidth: 0 }}>
             {color && (
                 <Box
                     component="span"
@@ -174,7 +171,7 @@ export type TypedColVisibilityModel<T> = GridColumnVisibilityModel & {
  *
  * @public
  */
-export type TypedSortModel<T> = (GridSortItem & {
+export type TypedSortModel<T> = (GridSortModel[number] & {
     field: keyof T
 })[];
 
@@ -214,7 +211,7 @@ function CellRenderer({
     }
     if (customType === 'actions') {
         return (
-            <Grid container alignItems="center" justifyContent="space-evenly" wrap="nowrap">
+            <Grid container sx={{ alignItems: 'center', justifyContent: 'space-evenly' }} wrap="nowrap">
                 {Object.keys(value).map((key, index) => (
                     <Grid key={key}>
                         <Button variant={index <= 0 ? 'contained' : 'outlined'} onClick={(e) => value[key](e)}>{key}</Button>
@@ -267,7 +264,7 @@ function BooleanInputValue(props: GridFilterInputValueProps) {
     return (
         <Select
             label="Vrijednost"
-            value={options.filter((x) => x.value === item.value)}
+            value={options.filter((x) => x.value === String(item.value))}
             options={options}
             onChange={(_, value) => handleChange(value)} />
     );
@@ -278,14 +275,13 @@ const customTypeBooleanOperators: GridFilterOperator[] = [
         label: 'Sadrži',
         value: 'contains',
         getApplyFilterFn: (filterItem: GridFilterItem) => {
-            if (!filterItem.field || !filterItem.value || !filterItem.operator) {
+            if (!filterItem.field || filterItem.value == null || !filterItem.operator) {
                 return null;
             }
-            return (params): boolean => params.value.toString() === filterItem.value.toString();
+            return (value): boolean => String(value) === String(filterItem.value);
         },
         InputComponent: BooleanInputValue,
-        InputComponentProps: { type: 'checkbox' },
-        getValueAsString: (value) => (value ? 'Da' : 'Ne')
+        getValueAsString: (value) => (String(value) === 'true' ? 'Da' : 'Ne')
     }
 ];
 
@@ -308,7 +304,7 @@ function resolveCustomTypeOperators(column: ExtendedGridColDef): { filterOperato
 // GridColumnHeaderParams<R, V, F>
 function headerRenderer({ colDef }: GridColumnHeaderParams<GridValidRowModel, any, any>) {
     return (
-        <Typography color="primary" fontWeight={600} noWrap>
+        <Typography color="primary" sx={{ fontWeight: 600 }} noWrap>
             {colDef.headerName}
         </Typography>
     );
@@ -360,7 +356,7 @@ export type UseDataGridProps = {
     keepNonExistentRowsSelected?: boolean,
     localeText?: Partial<GridLocaleText>,
     slots?: Partial<GridProSlotsComponent>,
-    slotProps?: GridProSlotProps
+    slotProps?: DataGridProProps['slotProps']
 };
 
 /**
@@ -554,7 +550,10 @@ export function useDataGrid({
     const allRows = Object.values(rows.pages).flat();
 
     // Selection
-    const [customSelectionModel, setCustomSelectionModel] = useState<GridRowSelectionModel>([]);
+    const [customSelectionModel, setCustomSelectionModel] = useState<GridRowSelectionModel>(() => ({
+        type: 'include',
+        ids: new Set()
+    }));
     const [isAllItemsSelected, setIsAllItemsSelected] = useState(false);
     /**
      * Handles the row selection model changing.
@@ -565,8 +564,9 @@ export function useDataGrid({
         setCustomSelectionModel(newRowSelectionModel);
     };
     useEffect(() => {
-        const isAllSelected = customSelectionModel.length > 0
-            && customSelectionModel.length >= allRows.length;
+        const isAllSelected = allRows.length > 0 && allRows.every((row) =>
+            customSelectionModel.ids.has(row.id) === (customSelectionModel.type === 'include')
+        );
         // Reset select all
         if (!isAllSelected) {
             setIsAllItemsSelected(false);
@@ -579,7 +579,7 @@ export function useDataGrid({
      * @param event The event object.
      * @param details Additional details for the callback.
      */
-    const handleCellKeyDown = (params: GridCellParams, event: MuiEvent<KeyboardEvent<HTMLElement>>, details: any) => {
+    const handleCellKeyDown = (params: GridCellParams, event: MuiEvent<KeyboardEvent<HTMLElement>>, details: GridCallbackDetails) => {
         if (selection && !checkboxSelection) {
             // Move the selected row index only if the key pressed is either ArrowUp or ArrowDown
             if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -589,8 +589,8 @@ export function useDataGrid({
                 const nextRowIndex = Math.min(Math.max(currentRowIndex + (event.key === 'ArrowDown' ? 1 : -1), 0), allRows.length - 1);
                 const nextRowId = details.api.getRowIdFromRowIndex(nextRowIndex);
 
-                if (nextRowId && nextRowId !== currentRowId) {
-                    setCustomSelectionModel([nextRowId]);
+                if (nextRowId != null && nextRowId !== currentRowId) {
+                    setCustomSelectionModel({ type: 'include', ids: new Set([nextRowId]) });
                 }
             }
         }
@@ -765,6 +765,8 @@ export function useDataGrid({
             columnHeaderHeight: rowHeight + 1,
             disableRowSelectionOnClick: !selection,
             checkboxSelection,
+            // Keep select-all scoped to loaded rows when paginating on the server.
+            disableRowSelectionExcludeModel: true,
             rowSelectionModel: customSelectionModel,
             onRowSelectionModelChange: handleRowSelectionModelChange,
             slots,
@@ -783,6 +785,8 @@ export function useDataGrid({
         refreshTable: handleTableRefresh,
         isSelectAll: isAllItemsSelected,
         setIsSelectAll: setIsAllItemsSelected,
-        isAnySelected: customSelectionModel.length > 0,
+        isAnySelected: customSelectionModel.type === 'include'
+            ? customSelectionModel.ids.size > 0
+            : rows.totalRows > customSelectionModel.ids.size,
     };
 }

@@ -24,7 +24,7 @@ export function ExampleSideNav() {
             {show && (
                 // @highlight-start
                 <SideNav header={(
-                    <Stack direction='row' alignItems='center' spacing={2}>
+                    <Stack direction='row' sx={{ alignItems: 'center' }} spacing={2}>
                         <div className="flex flex-row gap-1 items-center whitespace-nowrap">
                             <Image
                                 alt="Enterwell"

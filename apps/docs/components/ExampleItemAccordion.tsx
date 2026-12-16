@@ -7,8 +7,8 @@ export function ExampleItemAccordion() {
     return (
         <ItemAccordion>
             <ItemAccordionSummary>
-                <Stack width="160px">
-                    <Typography fontSize={14} fontWeight="bold">
+                <Stack sx={{ width: '160px' }}>
+                    <Typography sx={{ fontSize: 14, fontWeight: 'bold' }}>
                         Test title
                     </Typography>
                 </Stack>

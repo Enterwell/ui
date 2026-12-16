@@ -6,14 +6,13 @@
 
 import { ComponentPropsWithRef } from 'react';
 import { DataGridPro } from '@mui/x-data-grid-pro';
+import { DataGridProProps } from '@mui/x-data-grid-pro';
 import { GridColDef } from '@mui/x-data-grid-pro';
 import { GridColumnVisibilityModel } from '@mui/x-data-grid-pro';
 import { GridDensity } from '@mui/x-data-grid-pro';
 import { GridFilterModel } from '@mui/x-data-grid-pro';
 import { GridLocaleText } from '@mui/x-data-grid-pro';
-import { GridProSlotProps } from '@mui/x-data-grid-pro/models/gridProSlotProps';
 import { GridProSlotsComponent } from '@mui/x-data-grid-pro';
-import { GridSortItem } from '@mui/x-data-grid-pro';
 import { GridSortModel } from '@mui/x-data-grid-pro';
 import { GridValidRowModel } from '@mui/x-data-grid-pro';
 
@@ -38,7 +37,7 @@ export type TypedExtendedGridColDef<T> = ExtendedGridColDef & {
 };
 
 // @public
-export type TypedSortModel<T> = (GridSortItem & {
+export type TypedSortModel<T> = (GridSortModel[number] & {
     field: keyof T;
 })[];
 
@@ -70,7 +69,7 @@ export type UseDataGridProps = {
     keepNonExistentRowsSelected?: boolean;
     localeText?: Partial<GridLocaleText>;
     slots?: Partial<GridProSlotsComponent>;
-    slotProps?: GridProSlotProps;
+    slotProps?: DataGridProProps['slotProps'];
 };
 
 // @public

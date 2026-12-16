@@ -8,7 +8,7 @@ export function ExampleConfirmButtonContent() {
     const [confirmations, setConfirmations] = useState(0);
 
     return (
-        <Stack spacing={2} alignItems='center'>
+        <Stack spacing={2} sx={{ alignItems: 'center' }}>
             {/* // @highlight-start */}
             <ConfirmButton
                 color='error'

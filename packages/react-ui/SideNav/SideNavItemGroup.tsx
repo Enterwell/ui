@@ -56,7 +56,7 @@ export function SideNavItemGroup({
         onClick={handleToggleExpand}
       >
         <ListItemText>
-          <Typography variant="body2" textTransform="uppercase" fontWeight={600}>
+          <Typography variant="body2" sx={{ textTransform: "uppercase", fontWeight: 600 }}>
             {label}
           </Typography>
         </ListItemText>

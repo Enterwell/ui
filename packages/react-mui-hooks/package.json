@@ -44,8 +44,8 @@
   "peerDependencies": {
     "@enterwell/react-hooks": "^0",
     "@enterwell/react-ui": "^0",
-    "@mui/material": "^7 || ^9.0.0",
-    "@mui/x-data-grid-pro": "^7 || ^9.0.0",
+    "@mui/material": "^9",
+    "@mui/x-data-grid-pro": "^9",
     "react": "^19",
     "react-dom": "^19"
   }
