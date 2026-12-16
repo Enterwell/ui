@@ -19,7 +19,7 @@ import { GridValidRowModel } from '@mui/x-data-grid-pro';
 
 // @public
 export type ExtendedGridColDef = GridColDef<GridValidRowModel> & {
-    customType?: CellRendererCustomType;
+    customType?: 'datetime' | 'enum' | 'actions' | 'date' | 'boolean' | 'html' | 'color';
     enum?: {
         get: (value: any) => {
             label: string;
@@ -81,10 +81,6 @@ export type UseDataGridResponse = {
     setIsSelectAll: (value: boolean) => void;
     isAnySelected: boolean;
 };
-
-// Warnings were encountered during analysis:
-//
-// dist/index.d.ts:12:5 - (ae-forgotten-export) The symbol "CellRendererCustomType" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

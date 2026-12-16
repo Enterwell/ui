@@ -9,7 +9,9 @@ import {
     useState
 } from 'react';
 import {
+    Box,
     Button,
+    Stack,
     Typography,
     Grid,
     useTheme,
@@ -99,8 +101,39 @@ function Text({ children, width, rowHeight }: PropsWithChildren<{ width?: number
     );
 }
 
-// TODO: Allow customization
-type CellRendererCustomType = "datetime" | 'enum' | 'actions' | 'date' | 'boolean' | 'html';
+/**
+ * Renders the label with an optional decorative color swatch.
+ */
+function ColorCell({ value, width, rowHeight }: {
+    value?: { value: string, color?: string } | null,
+    width?: number,
+    rowHeight?: number
+}) {
+    if (typeof value?.value !== 'string' || !value.value.trim()) return null;
+    const color = value.color?.trim();
+
+    return (
+        <Stack direction="row" spacing={1} alignItems="center" style={{ width, height: rowHeight, minWidth: 0 }}>
+            {color && (
+                <Box
+                    component="span"
+                    aria-hidden="true"
+                    style={{ backgroundColor: color }}
+                    sx={{
+                        width: 16,
+                        height: 16,
+                        boxSizing: 'border-box',
+                        flexShrink: 0,
+                        borderRadius: '50%',
+                        border: 1,
+                        borderColor: 'divider'
+                    }}
+                />
+            )}
+            <Text rowHeight={rowHeight}>{value.value}</Text>
+        </Stack>
+    );
+}
 
 type ExtendedGridRenderCellParams = Omit<GridCellParams<GridValidRowModel, unknown, unknown, GridTreeNode>, "colDef"> & {
     colDef: ExtendedGridColDef,
@@ -113,7 +146,8 @@ type ExtendedGridRenderCellParams = Omit<GridCellParams<GridValidRowModel, unkno
  * @public
  */
 export type ExtendedGridColDef = GridColDef<GridValidRowModel> & {
-    customType?: CellRendererCustomType
+    /** The `color` renderer expects `{ value: string, color?: string }` with a label and an optional CSS color. */
+    customType?: 'datetime' | 'enum' | 'actions' | 'date' | 'boolean' | 'html' | 'color'
     enum?: { get: (value: any) => { label: string } | undefined },
 };
 
@@ -145,7 +179,7 @@ export type TypedSortModel<T> = (GridSortItem & {
 })[];
 
 type CellRendererProps = {
-    customType?: CellRendererCustomType,
+    customType?: ExtendedGridColDef['customType'],
     value?: any,
     width?: number,
     rowHeight?: number,
@@ -194,6 +228,9 @@ function CellRenderer({
     }
     if (customType === 'boolean') {
         return <Text {...rest}>{value ? 'Da' : 'Ne'}</Text>;
+    }
+    if (customType === 'color') {
+        return <ColorCell value={value} {...rest} />;
     }
     if (customType === 'html') {
         // eslint-disable-next-line react/no-danger

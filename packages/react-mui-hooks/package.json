@@ -20,7 +20,8 @@
     "build:js": "tsup index.ts --format esm --dts",
     "after-build:api": "api-extractor run && node ./scripts/transform-api-docs.js",
     "build": "pnpm run \"/^before-build:.*/\" && pnpm run \"/^build:.*/\" && pnpm run \"/^after-build:.*/\"",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "pnpm --filter @enterwell/react-mui-hooks... run build:js && node --experimental-test-module-mocks --test"
   },
   "devDependencies": {
     "@enterwell/react-hooks": "workspace:*",
@@ -34,6 +35,7 @@
     "date-fns": "4.4.0",
     "eslint-config-custom": "workspace:*",
     "react": "19.2.7",
+    "react-dom": "19.2.7",
     "rimraf": "6.1.3",
     "tsconfig": "workspace:*",
     "tsup": "8.5.1",
