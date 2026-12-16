@@ -1,8 +1,5 @@
 name: Publish npm package
 
-env:
-  GH_TOKEN: ${{ secrets.GH_TOKEN }}
-
 on:
     workflow_call:
         inputs:
@@ -17,30 +14,37 @@ on:
         secrets:
             NPM_TOKEN:
                 required: true
+            GH_TOKEN:
+                description: 'Release account token for pushing changelogs to protected main'
+                required: false
 
 jobs:
     publish:
         name: Publish ${{ inputs.name }}
+        if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
 
         steps:
-        # Ensuring that only one PR-environment-creation per branch will run at a time
+        - name: Check protected branch credentials before publishing
+          if: github.ref_protected
+          env:
+            HAS_RELEASE_TOKEN: ${{ secrets.GH_TOKEN != '' }}
+          run: |
+            if [[ "$HAS_RELEASE_TOKEN" != true ]]; then
+              echo "::error::Protected main requires GH_TOKEN for changelog pushes. See .github/PUBLISHING.md."
+              exit 1
+            fi
+
+        # Serialize package releases so each checkout includes the previous version bump.
         - name: Mutex setup
           uses: ben-z/gh-action-mutex@v1.0-alpha-8
           with:
             branch: "mutex/${{ github.event.workflow_run.head_branch }}-publish"
 
-        # Default the GK_TOKEN to GITHUB_TOKEN if not present
-        - name: Look for GH_TOKEN
-          if: env.GH_TOKEN == ''
-          env:
-            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          run: echo "GH_TOKEN=${GITHUB_TOKEN}" >> $GITHUB_ENV
-
         - uses: actions/checkout@v6.1.0
           with:
             ref: main
-            token: ${{ env.GH_TOKEN }}
+            persist-credentials: false
 
         - name: Setup pnpm
           uses: pnpm/action-setup@v6.1.1
@@ -71,20 +75,31 @@ jobs:
         - name: Commit changelog changes
           uses: EndBug/add-and-commit@v9.1.4
           with:
+            add: 'packages/${{ inputs.name }}/CHANGELOG.md packages/${{ inputs.name }}/package.json packages/${{ inputs.name }}/changes'
+            pathspec_error_handling: exitImmediately
+            fetch: 'false'
+            push: 'false'
             message: "[skip ci] [version-bump] Automated commit for version ${{ steps.version-bump.outputs.bumped-semantic-version }}"
 
+        - name: Push changelog to main
+          env:
+            GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+          run: git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+
         - name: Git tags update
+          env:
+            GH_TOKEN: ${{ github.token }}
+            VERSION: ${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-semantic-version }}
+            MAJOR: ${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-major-part }}
+            MINOR: ${{ steps.version-bump.outputs.bumped-minor-part }}
           run: |
-            git config user.name github-actions
-            git config user.email github-actions@github.com
-  
-            git tag "${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-semantic-version }}"
-            git tag -f "${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-major-part }}" "${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-semantic-version }}"
-            git tag -f "${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-major-part }}.${{ steps.version-bump.outputs.bumped-minor-part }}" "${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-semantic-version }}"
-  
-            git push -f --tags
+            # Only the major and minor aliases may move.
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push --atomic origin \
+              "HEAD:refs/tags/$VERSION" "+HEAD:refs/tags/$MAJOR" "+HEAD:refs/tags/$MAJOR.$MINOR"
 
         - name: Create GitHub release
-          run: gh release create "${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-semantic-version }}" -n "${{ steps.version-bump.outputs.new-changes }}"
           env:
-            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            GH_TOKEN: ${{ github.token }}
+            VERSION: ${{ inputs.name }}/v${{ steps.version-bump.outputs.bumped-semantic-version }}
+            NOTES: ${{ steps.version-bump.outputs.new-changes }}
+          run: gh release create "$VERSION" --verify-tag --notes "$NOTES"
