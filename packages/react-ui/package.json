@@ -21,7 +21,8 @@
     "build:js": "tsup index.tsx --format esm --dts",
     "after-build:api": "api-extractor run && node ./scripts/transform-api-docs.js",
     "build": "pnpm run \"/^before-build:.*/\" && pnpm run \"/^build:.*/\" && pnpm run \"/^after-build:.*/\"",
-    "lint": "biome check ."
+    "lint": "biome check .",
+    "test": "tsup PageDrawer/PageDrawer.tsx --format esm --out-dir build/test && node --test test/*.test.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.16",
@@ -39,6 +40,7 @@
     "@types/react-dom": "19.2.3",
     "date-fns": "4.4.0",
     "react": "19.2.7",
+    "react-dom": "19.2.7",
     "rimraf": "6.1.5",
     "tsconfig": "workspace:*",
     "tsup": "8.5.1",
