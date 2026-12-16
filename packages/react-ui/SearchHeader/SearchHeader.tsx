@@ -45,7 +45,7 @@ export function SearchHeader({
     setIsSearching(true);
   };
 
-  const handleClearClick = (e: MouseEvent) => {
+  const handleClearClick = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     setSearchTerm("");
     setIsSearching(false);
@@ -59,7 +59,7 @@ export function SearchHeader({
     }
   };
 
-  const handleSubmit = (e: any) => {
+  const handleSubmit = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && onSubmit) {
       onSubmit(searchTerm);
     } else if (e.key === "Escape") {

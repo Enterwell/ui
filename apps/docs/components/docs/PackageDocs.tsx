@@ -1,7 +1,12 @@
 import { NpmPackageCard } from "./NpmPackageCard";
 
 type PackageDescriptionProps = {
-    metadata: any;
+    metadata: {
+        name: string;
+        description?: string;
+        version: string;
+        peerDependencies: Record<string, string>;
+    };
 }
 
 export function PackageDescription({ metadata }: PackageDescriptionProps) {

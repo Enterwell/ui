@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function useCallbackRef<T extends (...args: any[]) => any>(callback: T | undefined): T {
+export function useCallbackRef<T extends (...args: never[]) => unknown>(callback: T | undefined): T {
     const callbackRef = useRef(callback);
 
     useEffect(() => {

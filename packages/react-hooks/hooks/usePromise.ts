@@ -70,7 +70,7 @@ export function usePromise<T>(promise?: PromiseFunction<T>): UsePromiseResult<T>
                 startTransition(() => {
                     setState({
                         isLoading: false,
-                        error: Boolean(err) && 'toString' in err ? err.toString() : undefined
+                        error: err && 'toString' in err ? err.toString() : undefined
                     });
                 });
             });

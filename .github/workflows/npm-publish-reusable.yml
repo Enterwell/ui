@@ -7,18 +7,18 @@ on:
         required: true
         type: string
         description: Name of the package directory to publish
-    secrets:
-      NPM_TOKEN:
-        required: true
 
 jobs:
   publish:
     name: Publish ${{ inputs.name }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     env:
       PACKAGE: ${{ inputs.name }}
     steps:
-      - uses: actions/checkout@v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           persist-credentials: false
@@ -38,17 +38,19 @@ jobs:
           fi
 
       - uses: pnpm/action-setup@v6.1.1
-      - uses: actions/setup-node@v6.4.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "24.16.0"
+          node-version-file: package.json
           cache: pnpm
-          registry-url: https://registry.npmjs.org
 
       - run: pnpm i --frozen-lockfile --filter="@enterwell/$PACKAGE..."
       - run: pnpm build --filter="@enterwell/$PACKAGE..."
-      - run: pnpm publish --access public --filter="@enterwell/$PACKAGE" --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish to npm using trusted publishing
+        run: |
+          # Resolve workspace dependencies with pnpm before npm authenticates via OIDC.
+          pnpm --dir "packages/$PACKAGE" pack --out "$RUNNER_TEMP/package.tgz"
+          npm publish "$RUNNER_TEMP/package.tgz" --access public
 
       - name: Tag the merged commit and create the GitHub release
         env:

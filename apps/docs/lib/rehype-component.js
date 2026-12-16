@@ -1,5 +1,5 @@
-import fs from "fs"
-import path from "path"
+import fs from "node:fs"
+import path from "node:path"
 import { u } from "unist-builder"
 import { visit } from "unist-util-visit"
 
@@ -17,8 +17,8 @@ function readComponentSourceFiles(relativePaths) {
     try {
       const filePath = path.join(process.cwd(), relativePath)
       return { path: relativePath, source: fs.readFileSync(filePath, "utf8") };
-    } catch (error) {
-      // Ignore error
+    } catch {
+      // Try the next source extension.
     }
   }
 

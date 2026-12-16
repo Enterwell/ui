@@ -24,7 +24,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
           ref: main
           persist-credentials: false
@@ -77,7 +77,7 @@ jobs:
     outputs:
       packages: ${{ steps.versions.outputs.packages }}
     steps:
-      - uses: actions/checkout@v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 2
@@ -102,6 +102,7 @@ jobs:
     if: needs.released_packages.outputs.packages != '[]'
     permissions:
       contents: write
+      id-token: write
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -110,5 +111,3 @@ jobs:
     uses: ./.github/workflows/npm-publish-reusable.yml
     with:
       name: ${{ matrix.name }}
-    secrets:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

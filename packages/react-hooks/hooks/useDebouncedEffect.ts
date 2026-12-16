@@ -8,11 +8,12 @@ import { useEffect } from "react";
  * @param delay - Debounce delay
  * @public
  */
+// biome-ignore lint/complexity/noBannedTypes: Retain the published callback type for existing callers.
 export function useDebouncedEffect(effect: Function, deps: unknown[], delay: number) {
+    // biome-ignore lint/correctness/useExhaustiveDependencies: The caller supplies the dependencies that restart the timer.
     useEffect(() => {
         const handler = setTimeout(() => effect(), delay);
 
         return () => clearTimeout(handler);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [...(deps || []), delay]);
 }

@@ -11,7 +11,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 globalThis.window = { innerWidth: 1024, HTMLIFrameElement: class {} };
 Object.defineProperty(globalThis, 'localStorage', { value: { getItem: () => null } });
 
-async function mountGrid(t, infiniteLoading = false) {
+async function mountGrid(t, infiniteLoading = false, tableId) {
     // The probe renders no DOM nodes.
     const root = createRoot({
         nodeType: 1, tagName: 'DIV', addEventListener() {},
@@ -25,7 +25,8 @@ async function mountGrid(t, infiniteLoading = false) {
         defaultSort: [{ field: 'id', sort: 'asc' }],
         pageSize: 1,
         infiniteLoading,
-        onPage(page, size, sort, filter) {
+        tableId,
+        onPage(page, _size, sort, filter) {
             const { promise, resolve, reject } = Promise.withResolvers();
             requests.push({
                 page, sort, filter,
@@ -36,8 +37,8 @@ async function mountGrid(t, infiniteLoading = false) {
         }
     };
     let grid;
-    function Probe() {
-        grid = useDataGrid(options);
+    function Probe({ defaults }) {
+        grid = useDataGrid({ ...options, columnVisibilityModel: defaults && { ...defaults } });
         return null;
     }
     await act(() => root.render(createElement(Probe)));
@@ -45,6 +46,7 @@ async function mountGrid(t, infiniteLoading = false) {
     return {
         requests,
         get props() { return grid.props; },
+        setDefaults: (defaults) => act(() => root.render(createElement(Probe, { defaults }))),
         refresh: (keepPage) => act(() => grid.refreshTable(keepPage)),
         page: (page) => act(() => grid.props.onPaginationModelChange({ page })),
         filter: (value) => act(() => grid.props.onFilterModelChange({ items: [{ field: 'id', operator: '=', value }] })),
@@ -140,4 +142,26 @@ test('revisiting an infinite page supersedes only that page', async (t) => {
     await latest.finish(3);
     assert.deepEqual(grid.props.rows, [{ id: 3 }, { id: 2 }]);
     assert.equal(grid.props.loading, false);
+});
+
+test('column visibility follows changed defaults and keeps user edits across equivalent defaults', async (t) => {
+    const grid = await mountGrid(t);
+    await grid.setDefaults({ id: false });
+    assert.deepEqual(grid.props.columnVisibilityModel, { id: false });
+
+    await act(() => grid.props.onColumnVisibilityModelChange({ id: true }));
+    await grid.setDefaults({ id: false });
+    assert.deepEqual(grid.props.columnVisibilityModel, { id: true });
+
+    await grid.setDefaults({});
+    assert.deepEqual(grid.props.columnVisibilityModel, {});
+    assert.equal(grid.requests.length, 0);
+});
+
+test('changed visibility defaults preserve a saved table preference', async (t) => {
+    t.mock.method(localStorage, 'getItem', (key) =>
+        key === 'muidatagrid-columnvisibility-orders' ? '{"id":true}' : null);
+    const grid = await mountGrid(t, false, 'orders');
+    await grid.setDefaults({ id: false });
+    assert.deepEqual(grid.props.columnVisibilityModel, { id: true });
 });

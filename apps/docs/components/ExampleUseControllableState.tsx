@@ -15,13 +15,13 @@ export function ExampleUseControllableState() {
             <div className="flex flex-col gap-2">
                 <span>{outsideState}</span>
                 <input type="text" value={outsideState || ''} onChange={e => setOutsideState(e.target.value)} />
-                <button onClick={() => setOutsideState(undefined)}>Reset outside state</button>
+                <button type="button" onClick={() => setOutsideState(undefined)}>Reset outside state</button>
             </div>
 
             <div className="p-2 border rounded-md flex flex-col items-center space-y-4">
                 <span>{value}</span>
                 <input type="text" value={value} onChange={e => setValue(e.target.value)} />
-                <button onClick={() => setValue('default')}>Set default</button>
+                <button type="button" onClick={() => setValue('default')}>Set default</button>
             </div>
         </div>
     );

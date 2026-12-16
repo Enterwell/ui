@@ -87,8 +87,8 @@ export function DateTimeRangePicker({
   const [endTime, setEndTime] = useState(format(end, "HH:mm"));
 
   // Use js dates because we use date-fns adapter
-  const defaultStartDate = startOfDay(start);
-  const defaultEndDate = startOfDay(end);
+  const defaultStartDate = useMemo(() => startOfDay(start), [start]);
+  const defaultEndDate = useMemo(() => startOfDay(end), [end]);
 
   const [dateValue, setDateValue] = useState<[Date | null, Date | null]>([
     defaultStartDate,
@@ -102,7 +102,7 @@ export function DateTimeRangePicker({
     if (!anchorEl) {
       setDateValue([defaultStartDate, defaultEndDate]);
     }
-  }, [start, end]);
+  }, [defaultStartDate, defaultEndDate, anchorEl]);
 
   /**
    * Handles the picker input click.

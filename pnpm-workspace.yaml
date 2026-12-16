@@ -1,7 +1,50 @@
 packages:
   - apps/*
   - packages/*
-onlyBuiltDependencies:
-  - core-js-pure
-  - esbuild
-  - sharp
+
+allowBuilds:
+  '@mui/x-telemetry': false
+  esbuild: true
+  sharp: true
+
+# Exact releases selected during this upgrade that were less than a day old.
+minimumReleaseAgeExclude:
+  - '@microsoft/api-extractor-model@7.33.19'
+  - '@microsoft/api-extractor@7.61.1'
+  - '@next/env@16.5.2'
+  - '@next/swc-darwin-arm64@16.5.2'
+  - '@next/swc-darwin-x64@16.5.2'
+  - '@next/swc-linux-arm64-gnu@16.5.2'
+  - '@next/swc-linux-arm64-musl@16.5.2'
+  - '@next/swc-linux-x64-gnu@16.5.2'
+  - '@next/swc-linux-x64-musl@16.5.2'
+  - '@next/swc-win32-arm64-msvc@16.5.2'
+  - '@next/swc-win32-x64-msvc@16.5.2'
+  - '@rushstack/node-core-library@5.25.5'
+  - '@rushstack/terminal@0.24.11'
+  - '@rushstack/ts-command-line@5.3.21'
+  - '@turbo/darwin-64@2.11.16'
+  - '@turbo/darwin-arm64@2.11.16'
+  - '@turbo/gen@2.11.16'
+  - '@turbo/linux-64@2.11.16'
+  - '@turbo/linux-arm64@2.11.16'
+  - '@turbo/windows-64@2.11.16'
+  - '@turbo/windows-arm64@2.11.16'
+  - next@16.5.2
+  - turbo@2.11.16
+
+# Nextra's Twoslash integration needs the JavaScript compiler API from TS 6.
+packageExtensions:
+  nextra@4.6.1:
+    dependencies:
+      typescript: 6.0.3
+
+overrides:
+  # Use patched releases in the docs and API extraction toolchains.
+  'katex@<0.18.2': 0.19.1
+  'minimatch@<11.0.8': 11.0.13
+  'semver@<7.8.6': 7.8.6
+
+# Layout removes children before validating the remaining props with Zod.
+patchedDependencies:
+  nextra-theme-docs@4.6.1: patches/nextra-theme-docs@4.6.1.patch

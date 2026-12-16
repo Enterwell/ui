@@ -14,18 +14,22 @@
     "./package": "./dist/package.js"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Enterwell/ui.git",
+    "directory": "packages/react-ui"
+  },
   "scripts": {
-    "dev:js": "tsup index.tsx --format esm --dts --watch",
+    "dev:js": "pnpm run build:js --watch",
     "dev": "pnpm run \"/^dev:.*/\"",
     "before-build:clean": "rimraf dist",
-    "build:js": "tsup index.tsx --format esm --dts",
+    "build:js": "tsdown index.tsx --platform browser --dts --no-clean",
     "after-build:api": "api-extractor run && node ./scripts/transform-api-docs.js",
     "build": "pnpm run \"/^before-build:.*/\" && pnpm run \"/^build:.*/\" && pnpm run \"/^after-build:.*/\"",
     "lint": "biome check .",
-    "test": "tsup PageDrawer/PageDrawer.tsx --format esm --out-dir build/test && node --test test/*.test.js"
+    "test": "tsdown PageDrawer/PageDrawer.tsx --platform browser --no-dts --out-dir build/test && node --test test/*.test.js"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.16",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@enterwell/react-hooks": "workspace:*",
@@ -35,16 +39,16 @@
     "@mui/system": "9.6.0",
     "@mui/x-date-pickers": "9.19.0",
     "@mui/x-date-pickers-pro": "9.19.0",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.4",
-    "@types/node": "24.13.2",
     "@types/react-dom": "19.3.0",
     "date-fns": "4.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "rimraf": "6.1.5",
     "tsconfig": "workspace:*",
-    "tsup": "8.5.1",
-    "typescript": "5.9.3"
+    "tsdown": "0.23.10",
+    "typescript": "7.0.2"
   },
   "peerDependencies": {
     "@emotion/react": "^11",

@@ -27,6 +27,7 @@ export function ExampleUseMutationObserver() {
             <div>Mutations:</div>
             <ul>
                 {mutations.map((mutation, index) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: The observer log is append-only.
                     <li key={index}>
                         <pre>{JSON.stringify(mutation, null, 2)}</pre>
                     </li>

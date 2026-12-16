@@ -2,7 +2,7 @@
 
 import { parse as parseJsDoc } from 'comment-parser';
 import { Mdx } from './Mdx';
-import { Fragment, PropsWithChildren } from 'react';
+import { Fragment, type PropsWithChildren } from 'react';
 import hooksApi from '@enterwell/react-hooks/api';
 import uiApi from '@enterwell/react-ui/api';
 import muiHooksApi from '@enterwell/react-mui-hooks/api';
@@ -42,13 +42,13 @@ type ComponentSource = PropsWithChildren<{
 }>;
 
 const api = [
-    ...hooksApi.members.find((m: any) => m.kind === "EntryPoint")?.members ?? [],
-    ...uiApi.members.find((m: any) => m.kind === "EntryPoint")?.members ?? [],
-    ...muiHooksApi.members.find((m: any) => m.kind === "EntryPoint")?.members ?? [],
+    ...hooksApi.members.find((m) => m.kind === "EntryPoint")?.members ?? [],
+    ...uiApi.members.find((m) => m.kind === "EntryPoint")?.members ?? [],
+    ...muiHooksApi.members.find((m) => m.kind === "EntryPoint")?.members ?? [],
 ];
 
 function componentMember(name: string) {
-    return api?.find((m: any) => m.name === name);
+    return api?.find((m) => m.name === name);
 }
 
 function componentComment(name: string) {
@@ -89,15 +89,15 @@ export function ComponentDescription({ name, libraries }: ComponentDocsProps) {
 export function ComponentParameters({ name }: ComponentDocsProps) {
     const member = componentMember(name);
     const comment = componentComment(name);
-    const params = member?.parameters?.map((param: any) => ({
+    const params = member?.parameters?.map((param) => ({
         name: param.parameterName,
         description: comment?.tags?.find((tag) => tag.tag === 'param' && tag.name === param.parameterName)?.description,
         optional: param.isOptional,
-        type: member.excerptTokens.slice(param.parameterTypeTokenRange.startIndex, param.parameterTypeTokenRange.endIndex)?.map((t: any) => t.text).join('')
+        type: member.excerptTokens.slice(param.parameterTypeTokenRange.startIndex, param.parameterTypeTokenRange.endIndex)?.map((t) => t.text).join('')
     }));
     const returnsComment = comment?.tags?.find((tag) => tag.tag === 'returns');
     const returnsType = member?.returnTypeTokenRange 
-        ? member.excerptTokens.slice(member.returnTypeTokenRange.startIndex, member.returnTypeTokenRange.endIndex)?.map((t: any) => t.text).join('')
+        ? member.excerptTokens.slice(member.returnTypeTokenRange.startIndex, member.returnTypeTokenRange.endIndex)?.map((t) => t.text).join('')
         : undefined;
     const returnsTypeValid = returnsType && returnsType !== 'void';
 
@@ -111,7 +111,7 @@ export function ComponentParameters({ name }: ComponentDocsProps) {
 
     return (
         <div className="grid grid-cols-1 sm:grid-cols-[auto_auto_1fr] gap-x-4 gap-y-2 items-baseline mt-2">
-            {params?.map((param: any) => (
+            {params?.map((param) => (
                 <Fragment key={param.name}>
                     <div>
                         <span className="text-xl font-bold">{param.name}</span>
