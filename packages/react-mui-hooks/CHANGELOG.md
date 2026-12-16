@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _NOTE: This is an automatically generated file. Do not modify contents of this file manually._
 
+## [0.12.1] - 2026-12-16
+### Fixed
+- [useDataGrid] Apply changed visibility defaults without resetting user edits
+- Missing repository link on npm
+
 ## [0.12.0] - 2026-12-16
 ### Added
 - [useDataGrid] Color cells with a label and optional swatch
