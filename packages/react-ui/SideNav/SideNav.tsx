@@ -105,7 +105,7 @@ export function SideNav({
         }}
       >
         <Toolbar />
-        <Stack height={1} justifyContent="space-between">
+        <Stack sx={{ height: 1, justifyContent: "space-between" }}>
           <nav>
             <List sx={{ paddingX: 1.25, paddingY: 2 }}>{children}</List>
           </nav>

@@ -62,16 +62,7 @@ export function SideNavItem({ children, href, selected, icon }: SideNavItemProps
         </ListItemIcon>
       )}
       <ListItemText>
-        <Typography
-          variant="body2"
-          textTransform="uppercase"
-          fontWeight={600}
-          sx={
-            {
-              // color: child && !selected ? whiteBase : 'inherit'
-            }
-          }
-        >
+        <Typography variant="body2" sx={{ textTransform: "uppercase", fontWeight: 600 }}>
           {children}
         </Typography>
       </ListItemText>
