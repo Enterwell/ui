@@ -4,14 +4,14 @@ import type { ChangeEvent, ComponentProps, FocusEvent } from "react";
 function processTime(time: unknown, useSeconds: boolean) {
   const timeMatch = typeof time === "string" ? time?.match(/\d/g) : null;
   if (timeMatch == null) {
-    return "00:00" + (useSeconds ? ":00" : "");
+    return `00:00${useSeconds ? ":00" : ""}`;
   }
 
   const timeString =
-    timeMatch.length % 2 === 0 ? (time as string).toString() : "0" + (time as string).toString();
+    timeMatch.length % 2 === 0 ? (time as string).toString() : `0${(time as string).toString()}`;
   const startTimeMatch = timeString.match(/(([0-1][0-9]?)|(2[0-3]))?:?(\d\d?)?:?(\d\d?)?/);
   if (!startTimeMatch) {
-    return "00:00" + (useSeconds ? ":00" : "");
+    return `00:00${useSeconds ? ":00" : ""}`;
   }
 
   let h = Number.parseInt(startTimeMatch[1], 10) || 0;
@@ -22,7 +22,7 @@ function processTime(time: unknown, useSeconds: boolean) {
   h += Math.floor(m / 60);
   m %= 60;
   h %= 24;
-  return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}${useSeconds && s > 0 ? ":" + s.toString().padStart(2, "0") : ""}`;
+  return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}${useSeconds && s > 0 ? `:${s.toString().padStart(2, "0")}` : ""}`;
 }
 
 /**

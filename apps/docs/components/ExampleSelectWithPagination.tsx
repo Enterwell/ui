@@ -7,7 +7,7 @@ import { useState } from 'react';
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Simulate server-side pagination with 1s delay.
-async function getData(text: string | null, page: number, pageSize: number) {
+async function getData(_text: string | null, page: number, pageSize: number) {
     await delay(1000);
     return Array(pageSize).fill(null).map((_, i) => ({
         value: `${page * pageSize + i}`,

@@ -52,7 +52,7 @@ const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>((props, ref)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const anchorRef = useRef(null);
 
-  // Reset selection
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Reset selection when the available options change.
   useEffect(() => {
     setSelectedIndex(null);
   }, [options]);

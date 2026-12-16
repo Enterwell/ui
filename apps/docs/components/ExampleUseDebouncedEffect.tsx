@@ -16,7 +16,7 @@ export function ExampleUseDebouncedEffect() {
         <div>
             <div>Value: {value}</div>
             <div>Value debounced (1s): {valueDebounced}</div>
-            <button onClick={() => setValue((curr) => curr + 1)}>Increment</button>
+            <button type="button" onClick={() => setValue((curr) => curr + 1)}>Increment</button>
         </div>
     );
 }

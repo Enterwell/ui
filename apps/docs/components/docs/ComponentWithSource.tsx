@@ -1,4 +1,4 @@
-import { ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { Tabs } from 'nextra/components'
 import { Card } from "./Card";
 import cx from "classix";

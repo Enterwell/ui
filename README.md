@@ -25,17 +25,14 @@ This repository includes the following:
 #### Other (not published)
 
 - `docs` - Documentation app (built with [nextra](https://nextra.site/)) available at [enterwell.github.io/ui](https://enterwell.github.io/ui/)
-- `eslint-config-custom` - `eslint` configurations (includes `eslint-config-next`)
 - `tsconfig` - `tsconfig.json`s used throughout the monorepo
 
 ## Development
 
 ### Requirements
 
-- [nvm for Windows](https://github.com/coreybutler/nvm-windows)
-  - Run `nvm install lst && nvm use lts`
-  - Optionally install Node 18 (LTS) manually from [Node.js Download page](https://nodejs.org/en/download)
-- [pnpm](https://pnpm.io/installation)
+- [Node.js 26](https://nodejs.org/en/download)
+- [pnpm 12](https://pnpm.io/installation) using the version pinned in `package.json`
 - [Visual Studio Code](https://code.visualstudio.com/) (optional)
 
 Open workspace file `ui.code-workspace` with VS Code or your favorite editor.
@@ -45,9 +42,26 @@ Open workspace file `ui.code-workspace` with VS Code or your favorite editor.
 To build all apps and packages, run the following command:
 
 ```bash
-pnpm i
+pnpm install --frozen-lockfile
 pnpm build
 ```
+
+The libraries use tsdown to produce ESM and TypeScript declarations. The docs use
+Next.js with Webpack for Nextra's custom MDX plugins. The static export and
+Pagefind index are in `apps/docs/out`.
+
+### Checks
+
+Run these commands from the workspace root after building the libraries.
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+```
+
+Biome uses the root `biome.json` for the docs, libraries, tests, and generators.
+Use `pnpm exec biome lint --write .` to apply safe fixes.
 
 ### Develop
 
@@ -73,5 +87,5 @@ Available generators:
 | Generator | Description | Command |
 |-----------|-------------|---------|
 | component | Creates react component in `react-ui` package along with basic documentation. | `pnpm turbo gen component` |
-| react-hook | Creates react hook in `react-hooks` package alogn with basic documentation. | `pnpm turbo gen react-hook` |
-| react-mui-hook | Creates react hook in `react-mui-hooks` package alogn with basic documentation. | `pnpm turbo gen react-mui-hook` |
+| react-hook | Creates react hook in `react-hooks` package along with basic documentation. | `pnpm turbo gen react-hook` |
+| react-mui-hook | Creates react hook in `react-mui-hooks` package along with basic documentation. | `pnpm turbo gen react-mui-hook` |

@@ -16,7 +16,7 @@
           "@types/node",
           "@types/react",
           "typescript",
-          "eslint",
+          "@biomejs/biome",
           "rimraf"
         ]
       },
