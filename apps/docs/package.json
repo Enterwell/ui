@@ -48,7 +48,7 @@
     "@next/eslint-plugin-next": "15.5.31",
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.3.4",
-    "@types/node": "24.13.2",
+    "@types/node": "24.19.5",
     "@types/react-dom": "19.3.0",
     "pagefind": "1.5.2",
     "postcss": "8.5.35",

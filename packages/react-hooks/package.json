@@ -25,7 +25,7 @@
   "devDependencies": {
     "@microsoft/api-extractor": "7.61.1",
     "@types/react": "19.3.4",
-    "@types/node": "24.13.2",
+    "@types/node": "24.19.5",
     "@types/react-dom": "19.3.0",
     "eslint-config-custom": "workspace:*",
     "react": "19.3.1",
