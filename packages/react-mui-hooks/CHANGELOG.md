@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _NOTE: This is an automatically generated file. Do not modify contents of this file manually._
 
+## [0.12.0] - 2026-12-16
+### Added
+- [useDataGrid] Color cells with a label and optional swatch
+
+### Changed
+- [useDataGrid] BREAKING - Require MUI and Data Grid Pro v9 and use explicit row selection IDs
+
+### Fixed
+- [useDataGrid] Ignore stale page responses after filtering, sorting or refreshing
+
 ## [0.11.1] - 2026-10-16
 ### Fixed
 - Release pipeline
