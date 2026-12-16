@@ -1,5 +1,5 @@
 {
-  "packageManager": "pnpm@10.34.2",
+  "packageManager": "pnpm@10.34.10",
   "name": "ui",
   "private": true,
   "engines": {
@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@turbo/gen": "2.9.1",
-    "eslint": "9.39.4",
+    "eslint": "9.39.5",
     "just-camel-case": "6.2.0",
     "just-pascal-case": "3.2.0",
     "tsconfig": "workspace:*",

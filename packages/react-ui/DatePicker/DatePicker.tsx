@@ -1,23 +1,24 @@
-import { TextField, type TextFieldProps } from "@mui/material";
+import { mergeSlotProps } from "@mui/material/utils";
 import { LocalizationProvider } from "@mui/x-date-pickers";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFnsV3";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import {
   DatePicker as MuiDatePicker,
   type DatePickerProps as MuiDatePickerProps,
 } from "@mui/x-date-pickers/DatePicker";
+import type { PickersTextFieldProps } from "@mui/x-date-pickers/PickersTextField";
 import { hr } from "date-fns/locale/hr";
-import type { FocusEvent, JSX } from "react";
+import type { JSX } from "react";
 
 /**
  * DatePicker props
  * @public
  */
-export type DatePickerProps = Omit<MuiDatePickerProps<Date, false>, "renderInput"> & {
+export type DatePickerProps = MuiDatePickerProps & {
   helperText?: string;
   error?: boolean;
   required?: boolean;
-  onBlur?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-  renderInput?: (params: TextFieldProps) => JSX.Element;
+  onBlur?: PickersTextFieldProps["onBlur"];
+  renderInput?: (params: PickersTextFieldProps) => JSX.Element;
 };
 
 /**
@@ -33,24 +34,18 @@ export function DatePicker({
   required,
   format = "dd.MM.yyyy.",
   renderInput,
+  slots,
+  slotProps,
   ...rest
 }: DatePickerProps) {
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={hr}>
       <MuiDatePicker
         format={format}
-        slots={{
-          field:
-            renderInput ??
-            ((params) => (
-              <TextField
-                error={error}
-                helperText={helperText}
-                required={required}
-                onBlur={onBlur}
-                {...params}
-              />
-            )),
+        slots={{ textField: renderInput, ...slots }}
+        slotProps={{
+          ...slotProps,
+          textField: mergeSlotProps(slotProps?.textField, { error, helperText, required, onBlur }),
         }}
         {...rest}
       />

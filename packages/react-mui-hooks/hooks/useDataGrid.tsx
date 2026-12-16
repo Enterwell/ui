@@ -3,17 +3,18 @@ import {
     type PropsWithChildren,
     isValidElement,
     KeyboardEvent,
-    useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState
 } from 'react';
 import {
+    Box,
     Button,
+    Stack,
     Typography,
     Grid,
     useTheme,
-    LinearProgress,
     Theme,
     lighten
 } from '@mui/material';
@@ -32,13 +33,12 @@ import {
     type GridPaginationModel,
     type GridValidRowModel,
     type DataGridPro,
-    type GridSortItem,
+    type DataGridProProps,
     type GridLocaleText,
     type GridRowScrollEndParams,
     type GridDensity,
     type GridFilterModel,
     type GridColumnResizeParams,
-    type GridPinnedColumns,
     type GridColumnOrderChangeParams,
     GridPinnedColumnFields,
     GridProSlotsComponent,
@@ -47,7 +47,6 @@ import {
 import { useResizeObserver } from '@enterwell/react-hooks';
 import { format } from 'date-fns';
 import { Select } from '@enterwell/react-ui';
-import { GridProSlotProps } from '@mui/x-data-grid-pro/models/gridProSlotProps';
 
 const DISPLAY_DATETIME_FORMAT = "dd.MM.yyyy. HH:mm:ss";
 const DISPLAY_DATE_FORMAT = "dd.MM.yyyy.";
@@ -99,8 +98,39 @@ function Text({ children, width, rowHeight }: PropsWithChildren<{ width?: number
     );
 }
 
-// TODO: Allow customization
-type CellRendererCustomType = "datetime" | 'enum' | 'actions' | 'date' | 'boolean' | 'html';
+/**
+ * Renders the label with an optional decorative color swatch.
+ */
+function ColorCell({ value, width, rowHeight }: {
+    value?: { value: string, color?: string } | null,
+    width?: number,
+    rowHeight?: number
+}) {
+    if (typeof value?.value !== 'string' || !value.value.trim()) return null;
+    const color = value.color?.trim();
+
+    return (
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }} style={{ width, height: rowHeight, minWidth: 0 }}>
+            {color && (
+                <Box
+                    component="span"
+                    aria-hidden="true"
+                    style={{ backgroundColor: color }}
+                    sx={{
+                        width: 16,
+                        height: 16,
+                        boxSizing: 'border-box',
+                        flexShrink: 0,
+                        borderRadius: '50%',
+                        border: 1,
+                        borderColor: 'divider'
+                    }}
+                />
+            )}
+            <Text rowHeight={rowHeight}>{value.value}</Text>
+        </Stack>
+    );
+}
 
 type ExtendedGridRenderCellParams = Omit<GridCellParams<GridValidRowModel, unknown, unknown, GridTreeNode>, "colDef"> & {
     colDef: ExtendedGridColDef,
@@ -113,7 +143,8 @@ type ExtendedGridRenderCellParams = Omit<GridCellParams<GridValidRowModel, unkno
  * @public
  */
 export type ExtendedGridColDef = GridColDef<GridValidRowModel> & {
-    customType?: CellRendererCustomType
+    /** The `color` renderer expects `{ value: string, color?: string }` with a label and an optional CSS color. */
+    customType?: 'datetime' | 'enum' | 'actions' | 'date' | 'boolean' | 'html' | 'color'
     enum?: { get: (value: any) => { label: string } | undefined },
 };
 
@@ -140,12 +171,12 @@ export type TypedColVisibilityModel<T> = GridColumnVisibilityModel & {
  *
  * @public
  */
-export type TypedSortModel<T> = (GridSortItem & {
+export type TypedSortModel<T> = (GridSortModel[number] & {
     field: keyof T
 })[];
 
 type CellRendererProps = {
-    customType?: CellRendererCustomType,
+    customType?: ExtendedGridColDef['customType'],
     value?: any,
     width?: number,
     rowHeight?: number,
@@ -180,7 +211,7 @@ function CellRenderer({
     }
     if (customType === 'actions') {
         return (
-            <Grid container alignItems="center" justifyContent="space-evenly" wrap="nowrap">
+            <Grid container sx={{ alignItems: 'center', justifyContent: 'space-evenly' }} wrap="nowrap">
                 {Object.keys(value).map((key, index) => (
                     <Grid key={key}>
                         <Button variant={index <= 0 ? 'contained' : 'outlined'} onClick={(e) => value[key](e)}>{key}</Button>
@@ -194,6 +225,9 @@ function CellRenderer({
     }
     if (customType === 'boolean') {
         return <Text {...rest}>{value ? 'Da' : 'Ne'}</Text>;
+    }
+    if (customType === 'color') {
+        return <ColorCell value={value} {...rest} />;
     }
     if (customType === 'html') {
         // eslint-disable-next-line react/no-danger
@@ -230,7 +264,7 @@ function BooleanInputValue(props: GridFilterInputValueProps) {
     return (
         <Select
             label="Vrijednost"
-            value={options.filter((x) => x.value === item.value)}
+            value={options.filter((x) => x.value === String(item.value))}
             options={options}
             onChange={(_, value) => handleChange(value)} />
     );
@@ -241,14 +275,13 @@ const customTypeBooleanOperators: GridFilterOperator[] = [
         label: 'Sadrži',
         value: 'contains',
         getApplyFilterFn: (filterItem: GridFilterItem) => {
-            if (!filterItem.field || !filterItem.value || !filterItem.operator) {
+            if (!filterItem.field || filterItem.value == null || !filterItem.operator) {
                 return null;
             }
-            return (params): boolean => params.value.toString() === filterItem.value.toString();
+            return (value): boolean => String(value) === String(filterItem.value);
         },
         InputComponent: BooleanInputValue,
-        InputComponentProps: { type: 'checkbox' },
-        getValueAsString: (value) => (value ? 'Da' : 'Ne')
+        getValueAsString: (value) => (String(value) === 'true' ? 'Da' : 'Ne')
     }
 ];
 
@@ -271,7 +304,7 @@ function resolveCustomTypeOperators(column: ExtendedGridColDef): { filterOperato
 // GridColumnHeaderParams<R, V, F>
 function headerRenderer({ colDef }: GridColumnHeaderParams<GridValidRowModel, any, any>) {
     return (
-        <Typography color="primary" fontWeight={600} noWrap>
+        <Typography color="primary" sx={{ fontWeight: 600 }} noWrap>
             {colDef.headerName}
         </Typography>
     );
@@ -323,7 +356,7 @@ export type UseDataGridProps = {
     keepNonExistentRowsSelected?: boolean,
     localeText?: Partial<GridLocaleText>,
     slots?: Partial<GridProSlotsComponent>,
-    slotProps?: GridProSlotProps
+    slotProps?: DataGridProProps['slotProps']
 };
 
 /**
@@ -368,47 +401,70 @@ export function useDataGrid({
 }: UseDataGridProps): UseDataGridResponse {
     const defaultSortOrFirst: GridSortModel | undefined = defaultSort || (columns.length > 0 ? [{ field: columns[0].field, sort: 'asc' }] : undefined);
 
-    const [loading, setLoading] = useState<number[]>([]);
-    const [rows, setRows] = useState<{ totalRows: number, pages: { [pageIndex: number]: GridValidRowModel[] } }>({
-        totalRows: 0,
-        pages: {}
-    });
     const [pageIndex, setPageIndex] = useState(-1);
     const [sortModel, setSortModel] = useState<GridSortModel | undefined>(defaultSortOrFirst);
     const [filterModel, setFilterModel] = useState<GridFilterModel | undefined>(undefined);
+    const [refresh, setRefresh] = useState(0);
+    const query = useMemo(() => ({ sortModel, filterModel, pageSize, infiniteLoading, refresh }),
+        [sortModel, filterModel, pageSize, infiniteLoading, refresh]);
+    const pendingPages = useRef(new Map<number, symbol>());
+    const [loading, setLoading] = useState(false);
+    const [rows, setRows] = useState<{
+        query?: typeof query,
+        totalRows: number,
+        pages: { [pageIndex: number]: GridValidRowModel[] }
+    }>({ totalRows: 0, pages: {} });
     const theme = useTheme();
 
-    /**
-     * Requests new page to be loaded.
-     * @param page - The page index to load.
-     * @param clearCache - If set to true, we will not keep existing pages cache.
-     */
-    const handleLoadPage = useCallback(async (page: number, clearCache: boolean) => {
-        if (loading.includes(page)) return;
+    // Changing the query invalidates every pending page, including infinite scroll requests.
+    useEffect(() => {
+        const pending = pendingPages.current;
+        return () => pending.clear();
+    }, [query]);
 
-        try {
-            setLoading((current) => [...current, page]);
-            console.debug('Loading page', page, 'with sort', sortModel);
+    useEffect(() => {
+        if (pageIndex < 0) return;
 
-            const response = await onPage(Math.max(page, 0), pageSize, sortModel, filterModel);
-            const pageIndexOrZero = page <= 0 ? 0 : page;
+        const pending = pendingPages.current;
+        if (!query.infiniteLoading) pending.clear();
+        const request = Symbol();
+        const isCurrent = () => pending.get(pageIndex) === request;
+        pending.set(pageIndex, request);
+        setLoading(true);
 
-            console.debug('Loaded page', page);
-            setRows((current) => {
-                const pages = clearCache ? {} : { ...current.pages };
-                pages[pageIndexOrZero] = response.rows;
-                return ({
-                    totalRows: response.totalRowsCount
-                        ?? (response.rows.length < pageSize
-                            ? (pageIndexOrZero * pageSize) + response.rows.length
-                            : (pageIndexOrZero + 1) * pageSize + 1),
-                    pages
+        async function loadPage() {
+            try {
+                const response = await onPage(pageIndex, query.pageSize, query.sortModel, query.filterModel);
+                if (!isCurrent()) return;
+
+                setRows((current) => {
+                    const append = query.infiniteLoading && current.query === query;
+                    const pages = append ? { ...current.pages } : {};
+                    pages[pageIndex] = response.rows;
+                    // An earlier page can finish after a later one, even with gaps in the cache.
+                    const hasLaterPage = append && Object.keys(current.pages).some((key) => Number(key) > pageIndex);
+                    const inferredCount = response.rows.length < query.pageSize
+                        ? pageIndex * query.pageSize + response.rows.length
+                        : (pageIndex + 1) * query.pageSize + 1;
+                    return {
+                        query,
+                        pages,
+                        totalRows: response.totalRowsCount ?? (hasLaterPage ? current.totalRows : inferredCount)
+                    };
                 });
-            });
-        } finally {
-            setLoading((current) => current.filter((p) => p !== page));
+            } catch (error) {
+                if (isCurrent()) throw error;
+            } finally {
+                if (isCurrent()) {
+                    pending.delete(pageIndex);
+                    setLoading(pending.size > 0);
+                }
+            }
         }
-    }, [pageSize, sortModel, filterModel, onPage, loading]);
+
+        loadPage();
+        // Consumers can pass an inline onPage. Only changes to the page or query trigger loading.
+    }, [pageIndex, query]);
 
     /**
      * Handles the table refresh. This will go back to the first page and request a new one.
@@ -416,9 +472,8 @@ export function useDataGrid({
      * @param keepPage - If set to true, when table is refreshed, page will remain selected; returns to first page if set to false.
      */
     const handleTableRefresh = (keepPage = false) => {
-        if (!keepPage) setPageIndex(-1);
-
-        handleLoadPage(keepPage ? pageIndex : -1, true);
+        setPageIndex(keepPage ? Math.max(pageIndex, 0) : 0);
+        setRefresh((current) => current + 1);
     };
 
     /**
@@ -429,14 +484,7 @@ export function useDataGrid({
         // To stop random firing after component mounts from making request
         if (data === sortModel) return;
 
-        // Having no sort model, after having default sort model, requires no BE request
-        if (!data.length
-            && (sortModel?.length && sortModel?.at(0)?.field === defaultSortOrFirst?.at(0)?.field)
-            && (sortModel?.length && sortModel?.at(0)?.sort === defaultSortOrFirst?.at(0)?.sort)) {
-            setSortModel(data);
-            return;
-        }
-
+        if (infiniteLoading || pageIndex < 0) setPageIndex(0);
         setSortModel(data);
     };
 
@@ -459,7 +507,7 @@ export function useDataGrid({
             return;
         }
 
-        setPageIndex(-1);
+        setPageIndex(0);
         setFilterModel(data);
     };
 
@@ -505,19 +553,13 @@ export function useDataGrid({
         }
     }, [columnVisibilityModelMemo]);
 
-    /**
-     * Triggering the page load if the page index, sort model or the filter model have changed.
-     */
-    useEffect(() => {
-        if (pageIndex < 0 && sortModel === defaultSortOrFirst) return;
-
-        handleLoadPage(pageIndex, !infiniteLoading);
-    }, [pageIndex, sortModel, filterModel]);
-
     const allRows = Object.values(rows.pages).flat();
 
     // Selection
-    const [customSelectionModel, setCustomSelectionModel] = useState<GridRowSelectionModel>([]);
+    const [customSelectionModel, setCustomSelectionModel] = useState<GridRowSelectionModel>(() => ({
+        type: 'include',
+        ids: new Set()
+    }));
     const [isAllItemsSelected, setIsAllItemsSelected] = useState(false);
     /**
      * Handles the row selection model changing.
@@ -528,8 +570,9 @@ export function useDataGrid({
         setCustomSelectionModel(newRowSelectionModel);
     };
     useEffect(() => {
-        const isAllSelected = customSelectionModel.length > 0
-            && customSelectionModel.length >= allRows.length;
+        const isAllSelected = allRows.length > 0 && allRows.every((row) =>
+            customSelectionModel.ids.has(row.id) === (customSelectionModel.type === 'include')
+        );
         // Reset select all
         if (!isAllSelected) {
             setIsAllItemsSelected(false);
@@ -542,7 +585,7 @@ export function useDataGrid({
      * @param event The event object.
      * @param details Additional details for the callback.
      */
-    const handleCellKeyDown = (params: GridCellParams, event: MuiEvent<KeyboardEvent<HTMLElement>>, details: any) => {
+    const handleCellKeyDown = (params: GridCellParams, event: MuiEvent<KeyboardEvent<HTMLElement>>, details: GridCallbackDetails) => {
         if (selection && !checkboxSelection) {
             // Move the selected row index only if the key pressed is either ArrowUp or ArrowDown
             if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -552,8 +595,8 @@ export function useDataGrid({
                 const nextRowIndex = Math.min(Math.max(currentRowIndex + (event.key === 'ArrowDown' ? 1 : -1), 0), allRows.length - 1);
                 const nextRowId = details.api.getRowIdFromRowIndex(nextRowIndex);
 
-                if (nextRowId && nextRowId !== currentRowId) {
-                    setCustomSelectionModel([nextRowId]);
+                if (nextRowId != null && nextRowId !== currentRowId) {
+                    setCustomSelectionModel({ type: 'include', ids: new Set([nextRowId]) });
                 }
             }
         }
@@ -715,7 +758,7 @@ export function useDataGrid({
             filterDebounceMs: 500,
             onFilterModelChange: handleFilterModelChange,
             hideFooterSelectedRowCount: true,
-            loading: loading.length > 0,
+            loading,
             localeText: {
                 noRowsLabel: 'Nema zapisa',
                 ...localeText
@@ -728,6 +771,8 @@ export function useDataGrid({
             columnHeaderHeight: rowHeight + 1,
             disableRowSelectionOnClick: !selection,
             checkboxSelection,
+            // Keep select-all scoped to loaded rows when paginating on the server.
+            disableRowSelectionExcludeModel: true,
             rowSelectionModel: customSelectionModel,
             onRowSelectionModelChange: handleRowSelectionModelChange,
             slots,
@@ -746,6 +791,8 @@ export function useDataGrid({
         refreshTable: handleTableRefresh,
         isSelectAll: isAllItemsSelected,
         setIsSelectAll: setIsAllItemsSelected,
-        isAnySelected: customSelectionModel.length > 0,
+        isAnySelected: customSelectionModel.type === 'include'
+            ? customSelectionModel.ids.size > 0
+            : rows.totalRows > customSelectionModel.ids.size,
     };
 }

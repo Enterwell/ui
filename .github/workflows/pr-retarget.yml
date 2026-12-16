@@ -11,16 +11,20 @@ on:
 
 jobs:
   # Retarget to stage branch if PR is opened against main branch directly
-  # Only allow targeting main if they are from stage and hotfix branches
+  # The release workflow also opens a same-repository PR against main.
   retarget-pr:
     name: Retarget PR
-    if: github.base_ref == 'main' && github.head_ref != 'stage' && github.head_ref != 'hotfix'
+    if: >-
+      github.base_ref == 'main' && github.head_ref != 'stage' && github.head_ref != 'hotfix' &&
+      !(github.head_ref == 'release/npm' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == 'github-actions[bot]')
     runs-on: ubuntu-latest
 
     steps:
       # Checkout
       - name: Checkout
-        uses: actions/checkout@v6.0.3
+        uses: actions/checkout@v6.1.0
 
       # Change PR target
       - name: Change PR target
