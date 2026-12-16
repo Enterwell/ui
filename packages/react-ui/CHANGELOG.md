@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _NOTE: This is an automatically generated file. Do not modify contents of this file manually._
 
+## [0.20.1] - 2026-12-16
+### Fixed
+- Missing repository link on npm
+
 ## [0.20.0] - 2026-12-16
 ### Changed
 - [DatePicker] BREAKING - Use PickersTextField props for renderInput and onBlur
