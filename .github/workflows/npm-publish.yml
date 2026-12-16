@@ -102,6 +102,7 @@ jobs:
     if: needs.released_packages.outputs.packages != '[]'
     permissions:
       contents: write
+      id-token: write
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -110,5 +111,3 @@ jobs:
     uses: ./.github/workflows/npm-publish-reusable.yml
     with:
       name: ${{ matrix.name }}
-    secrets:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
