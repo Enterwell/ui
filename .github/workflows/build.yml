@@ -20,28 +20,29 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6.1.0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6.4.0
         with:
-          node-version: "22.14.0"
+          node-version: "24.16.0"
           cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
+      - name: Build packages and docs
         run: pnpm build
 
-      - name: Check for file changes
+      - name: Check for tracked changes and untracked files
         run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "::error::Build generated file changes that are not committed. Please build locally and commit the changes."
-            git --no-pager diff
-            git --no-pager diff --stat
+          changes=$(git status --porcelain --untracked-files=all)
+          if [ -n "$changes" ]; then
+            echo "::error::The build left uncommitted changes. Run pnpm build locally and review the files below."
+            printf '%s\n' "$changes"
+            git diff HEAD
             exit 1
           fi
