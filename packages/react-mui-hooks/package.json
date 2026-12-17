@@ -43,7 +43,7 @@
     "rimraf": "6.1.5",
     "tsconfig": "workspace:*",
     "tsdown": "0.23.10",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "@enterwell/react-hooks": "^0",
