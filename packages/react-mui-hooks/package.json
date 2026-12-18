@@ -33,7 +33,7 @@
     "@enterwell/react-ui": "workspace:*",
     "@microsoft/api-extractor": "7.61.1",
     "@mui/material": "9.6.0",
-    "@mui/x-data-grid-pro": "9.19.0",
+    "@mui/x-data-grid-pro": "9.20.0",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
