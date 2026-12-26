@@ -36,5 +36,5 @@ minimumReleaseAgeExclude:
 
 overrides:
   # Use patched releases in the docs and API extraction toolchains.
-  'minimatch@<11.0.8': 11.0.13
+  'minimatch@<11.0.8': 11.0.27
   'semver@<7.8.6': 7.8.6
