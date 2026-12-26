@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  minimatch@<11.0.8: 11.0.13
+  minimatch@<11.0.8: 11.0.27
   semver@<7.8.6: 7.8.6
 
 importers:
